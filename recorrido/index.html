@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script src="../trozos.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DEC Arquitectos · Recorrido en realidad virtual</title>
+<link rel="icon" href="data:,">
+<meta name="robots" content="noindex, nofollow">
+<!--OG-->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.2.11/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.2.11/500.css">
+<!-- Sin analíticas ni llamadas externas: solo three.js y three-mesh-bvh desde jsDelivr, con versión exacta. -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+    "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --fondo: #111214;
+    --panel: rgba(20, 21, 24, 0.86);
+    --texto: #ecebe7;
+    --tenue: #9a9891;
+    --acento: #c9b28a;
+    --borde: rgba(255, 255, 255, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  canvas { display: block; touch-action: none; }
+
+  /* Pantalla de carga: fondo cálido oscuro, logo DEC con fundido y respiración, progreso real */
+  #carga { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: clamp(10px, 2.4vh, 18px); z-index: 20;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+             max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: radial-gradient(ellipse at 50% 42%, #221e19 0%, #16130f 58%, #0f0d0b 100%);
+    transition: opacity .9s ease; text-align: center; overflow: hidden; }
+  #carga.oculto { opacity: 0; pointer-events: none; }
+  #carga.retirado { display: none; }
+  /* Logo: NUNCA se deforma. Ancho y alto automáticos con topes: el navegador conserva la proporción
+     original (1057 × 225). object-fit: contain como respaldo. Sin escalas en un solo eje. */
+  #logoCarga { display: block; width: auto; height: auto; max-width: min(340px, 64vw); max-height: 16vh;
+    object-fit: contain; margin-bottom: clamp(6px, 2vh, 18px); opacity: 0;
+    animation: logoEntra 1.4s ease-out .1s forwards, logoRespira 3.6s ease-in-out 1.5s infinite; }
+  @keyframes logoEntra { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: scale(1); } }
+  @keyframes logoRespira { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
+  #tituloCarga { margin: 0; font-weight: 300; font-size: clamp(15px, 2.6vw, 20px); letter-spacing: .14em;
+    text-transform: uppercase; color: var(--texto); opacity: 0; animation: aparece 1s ease-out .6s forwards; }
+  #barra { width: min(300px, 64vw); height: 2px; background: rgba(236, 235, 231, 0.1); border-radius: 1px;
+    overflow: hidden; opacity: 0; animation: aparece 1s ease-out .8s forwards; }
+  #barra > div { height: 100%; width: 0%; background: var(--acento); transition: width .25s ease; }
+  #barra.indeterminada > div { width: 28%; transition: none; animation: ir 1.6s ease-in-out infinite; }
+  @keyframes ir { from { transform: translateX(-110%); } to { transform: translateX(370%); } }
+  #estado { font-size: 12px; letter-spacing: .06em; color: var(--tenue); min-height: 1.4em;
+    font-variant-numeric: tabular-nums; opacity: 0; animation: aparece 1s ease-out .8s forwards; }
+  #carga .firma { position: absolute; left: 16px; right: 16px; bottom: max(22px, env(safe-area-inset-bottom));
+    margin: 0; font-size: 12px; font-weight: 300; letter-spacing: .05em; color: #8f8a80;
+    opacity: 0; animation: aparece 1.2s ease-out 1s forwards; }
+  @keyframes aparece { to { opacity: 1; } }
+  /* Celular horizontal (poca altura): todo más compacto para que nada se encime */
+  @media (max-height: 460px) {
+    #carga { gap: 8px; }
+    #logoCarga { max-height: 20vh; margin-bottom: 4px; }
+    #carga .firma { bottom: 10px; font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #logoCarga { animation: aparece .6s ease-out forwards; }
+    #barra.indeterminada > div { animation-duration: 3s; }
+  }
+
+  /* Interfaz sobre el recorrido */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; display: none; }
+  #hud.visible { display: block; }
+  #titulo { position: absolute; top: 16px; left: 16px; font-size: 13px; color: var(--tenue); letter-spacing: .08em; }
+  #titulo b { display: block; color: var(--texto); font-weight: 500; font-size: 18px; letter-spacing: .02em; }
+  #barraBotones { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; pointer-events: auto; max-width: calc(100vw - 32px); }
+  button { font: inherit; font-size: 14px; color: var(--texto); background: var(--panel); border: 1px solid var(--borde);
+    border-radius: 999px; padding: 10px 18px; cursor: pointer; backdrop-filter: blur(6px); }
+  button:hover:not(:disabled) { border-color: var(--acento); }
+  button:disabled { color: var(--tenue); cursor: default; }
+  button.principal { background: var(--acento); color: #17150f; border-color: var(--acento); font-weight: 600; }
+  #aviso { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); background: var(--panel);
+    border: 1px solid var(--borde); border-radius: 10px; padding: 12px 22px; font-size: 18px;
+    opacity: 0; transition: opacity .35s ease; white-space: nowrap; max-width: calc(100vw - 32px); }
+  #aviso.visible { opacity: 1; }
+  #ayuda { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 32px));
+    background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 14px 18px; font-size: 13px;
+    line-height: 1.55; display: none; pointer-events: auto; }
+  #ayuda.visible { display: block; }
+  #ayuda h3 { margin: 0 0 4px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); font-weight: 600; }
+  #ayuda p { margin: 0 0 10px; color: var(--texto); }
+  #debug { position: absolute; top: 16px; right: 16px; font: 12px/1.5 ui-monospace, Consolas, monospace;
+    background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 12px; display: none; white-space: pre; }
+  #debug.visible { display: block; }
+
+  /* Celular: joystick en pantalla para caminar */
+  #stick { position: absolute; left: 22px; bottom: 96px; width: 120px; height: 120px; border-radius: 50%;
+    background: rgba(20, 21, 24, 0.35); border: 1px solid var(--borde); display: none; pointer-events: auto;
+    touch-action: none; backdrop-filter: blur(4px); }
+  #stick > div { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%;
+    background: rgba(236, 235, 231, 0.75); transition: transform .08s ease; pointer-events: none; }
+  #stick::after { content: "Caminar"; position: absolute; top: -22px; left: 0; right: 0; text-align: center;
+    font-size: 12px; color: var(--tenue); }
+  body.movil button { padding: 10px 14px; font-size: 13px; }
+  body.movil #barraBotones { left: auto; right: 16px; bottom: 24px; transform: none; flex-direction: column;
+    align-items: flex-end; max-width: 52vw; }
+  body.movil #stick { bottom: 40px; left: 16px; }
+  body.movil #ayuda { bottom: auto; top: 70px; }
+  body.movil #aviso { font-size: 15px; white-space: normal; text-align: center; }
+  body.movil #titulo b { font-size: 16px; }
+
+  /* Renders 360: menú con miniaturas (como Panoee) y barra anterior / siguiente */
+  #galeria360 { position: absolute; inset: 64px 16px 76px; margin: auto; max-width: 900px; background: var(--panel);
+    border: 1px solid var(--borde); border-radius: 14px; padding: 14px; display: none; pointer-events: auto; overflow: auto; }
+  #galeria360.visible { display: block; }
+  #galeria360 header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  #galeria360 h3 { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); font-weight: 600; }
+  #rejilla360 { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .mini360 { border-radius: 10px; padding: 0; overflow: hidden; display: flex; flex-direction: column; text-align: left; }
+  .mini360 img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; display: block; background: #222; }
+  .mini360 span { padding: 7px 10px; font-size: 12px; }
+  #barra360 { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); display: none; gap: 8px; align-items: center;
+    pointer-events: auto; max-width: calc(100vw - 32px); }
+  body.en360 #barra360 { display: flex; }
+  body.en360 #btnPunto, body.en360 #btnLuz, body.en360 #stick { display: none !important; }
+  #titulo360 { background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: 9px 16px; font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+  body.movil #barra360 { top: 64px; }
+
+  /* ===== Presentación premium (David, 15 nov 2026) ===== */
+  :root { --serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif; --naranja: #BB552F; }
+  /* Portada: render 360 en paneo lento, título serif, ficha y botones de entrada */
+  #carga.portada { background: #0f0d0b; justify-content: flex-end; padding-bottom: max(96px, 13vh); }
+  #carga.portada::before { content: ""; position: absolute; inset: 0; background-image: var(--img-portada);
+    background-size: auto 100%; background-position: 0% 50%; animation: paneo 90s ease-in-out infinite alternate; opacity: 0;
+    transition: opacity 1.6s ease; }
+  #carga.portada.con-imagen::before { opacity: 1; }
+  #carga.portada::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(12,10,8,.55) 0%, rgba(12,10,8,.15) 38%, rgba(12,10,8,.55) 70%, rgba(12,10,8,.92) 100%); }
+  #carga.portada > * { position: relative; z-index: 1; }
+  @keyframes paneo { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+  #carga.portada #logoCarga { position: absolute; top: max(28px, 4vh); left: 50%; transform: translateX(-50%); max-width: min(220px, 46vw);
+    margin: 0; animation: aparece 1.2s ease-out .2s forwards; }
+  #cejaPortada { margin: 0; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--acento); opacity: 0;
+    animation: aparece 1s ease-out .5s forwards; }
+  #carga.portada #tituloCarga { font-family: var(--serif); font-weight: 300; text-transform: none; letter-spacing: .01em;
+    font-size: clamp(34px, 6.4vw, 72px); line-height: 1.02; color: #f4f1ea; }
+  #subPortada { margin: 0; font-family: var(--serif); font-style: italic; font-size: clamp(16px, 2.2vw, 22px); color: #d9d3c7; opacity: 0;
+    animation: aparece 1s ease-out .9s forwards; }
+  #fichaPortada { display: flex; gap: 0; flex-wrap: wrap; justify-content: center; margin: 4px 0 6px; opacity: 0;
+    animation: aparece 1s ease-out 1.1s forwards; }
+  #fichaPortada span { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #cfc9bd; padding: 0 14px; }
+  #fichaPortada span + span { border-left: 1px solid rgba(236,235,231,.25); }
+  #entrada { display: none; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  #carga.lista #entrada { display: flex; animation: aparece .8s ease-out forwards; }
+  #carga.lista #barra, #carga.lista #estado { display: none; }
+  #entrada button { padding: 13px 26px; font-size: 14px; letter-spacing: .06em; background: rgba(20,18,15,.55); }
+  #entrada button.principal { background: #f1ece2; color: #17150f; border-color: #f1ece2; }
+  /* REV3 de David: la firma se pegaba con los botones. Va en el flujo, separada, y más grande. */
+  #carga.portada .firma { position: static; margin-top: clamp(30px, 7vh, 72px); font-family: var(--serif); font-style: italic;
+    font-size: clamp(17px, 1.9vw, 21px); color: #b7b0a2; }
+  /* Rótulo del espacio (abajo a la izquierda, con fundido) */
+  #rotulo { position: absolute; left: 22px; bottom: 84px; opacity: 0; transform: translateY(6px); transition: opacity .9s ease, transform .9s ease;
+    text-shadow: 0 1px 12px rgba(0,0,0,.55); pointer-events: none; }
+  #rotulo.visible { opacity: 1; transform: none; }
+  #rotulo small { display: block; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--acento); margin-bottom: 2px; }
+  #rotulo b { font-family: var(--serif); font-weight: 300; font-size: clamp(26px, 3.4vw, 40px); color: #f6f3ec; }
+  body.movil #rotulo { bottom: auto; top: 110px; left: 16px; }
+  /* Menú a voluntad (David, 20 nov 2026): ya no se esconde solo. «Ocultar menú» lo quita y la pestañita
+     de la orilla derecha lo regresa. El logo DEC de la esquina es lo único que nunca se esconde. */
+  #titulo, #barraBotones, #barra360, #stick { transition: opacity .4s ease; }
+  body.menuOculto #titulo, body.menuOculto #barraBotones, body.menuOculto #barra360, body.menuOculto #stick,
+  body.menuOculto #ayuda { opacity: 0; pointer-events: none; }
+  #pestanaMenu { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: none; pointer-events: auto;
+    border-radius: 14px 0 0 14px; border-right: none; padding: 16px 9px 16px 11px; font-size: 20px; line-height: 1;
+    background: var(--naranja); border-color: var(--naranja); color: #fff; font-weight: 700; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+  /* «Ocultar menú» resaltado en el naranja DEC (#BB552F, el del logotipo), texto blanco (David, 20 nov 2026) */
+  #btnOcultarMenu { background: var(--naranja); border-color: var(--naranja); color: #fff; font-weight: 600; }
+  #btnOcultarMenu:hover, #pestanaMenu:hover { border-color: #fff; }
+  body.menuOculto #pestanaMenu { display: block; animation: aparece .4s ease-out; }
+  /* Logo: proporción original (1057 × 225), solo topes de ancho y alto; nunca se deforma */
+  #logoEsquina { position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+    width: 90px; height: auto; max-width: 90px; object-fit: contain; opacity: .86;
+    pointer-events: none; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .7)) drop-shadow(0 1px 8px rgba(0, 0, 0, .5)); }
+  body.movil #logoEsquina { width: 90px; max-width: 90px; }   /* Arquitecto DEC, 14 dic 2026: el logo va a 90 px de ancho */
+  #titulo b { font-family: var(--serif); font-weight: 500; font-size: 22px; }
+  /* Cierre: Certeza Total DEC */
+  #cierre { position: fixed; inset: 0; z-index: 15; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(34,30,25,.94) 0%, rgba(15,13,11,.97) 70%); text-align: center; padding: 24px; }
+  #cierre.visible { display: flex; animation: aparece .9s ease-out; }
+  #cierre img { max-width: min(200px, 44vw); height: auto; }
+  #cierre h2 { margin: 0; font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.6vw, 52px); color: #f4f1ea; }
+  #pasosCierre { display: flex; gap: 0; flex-wrap: wrap; justify-content: center; max-width: 880px; }
+  #pasosCierre div { padding: 14px 22px; min-width: 150px; color: #8f8a80; border-top: 1px solid rgba(236,235,231,.14); }
+  #pasosCierre div b { display: block; font-family: var(--serif); font-weight: 500; font-size: 24px; color: #bdb7ab; }
+  #pasosCierre div small { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; }
+  #pasosCierre div.aqui { border-top: 2px solid var(--naranja); color: var(--acento); }
+  #pasosCierre div.aqui b { color: #f4f1ea; }
+  #cierre p { margin: 0; font-family: var(--serif); font-style: italic; font-size: 18px; color: #cfc9bd; }
+  #cierre .botones { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  /* Planos acotados (5 dic): panel con pestañas por nivel, zoom con rueda / pellizco y arrastre */
+  #panelPlanos { position: absolute; inset: 64px 16px 76px; margin: auto; max-width: 1100px; background: var(--panel);
+    border: 1px solid var(--borde); border-radius: 14px; padding: 12px; display: none; pointer-events: auto; flex-direction: column; z-index: 11; }   /* 7 dic: encima de la barra de botones */
+  #panelPlanos.visible { display: flex; }
+  #panelPlanos header { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  #panelPlanos h3 { margin: 0 8px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--acento); font-weight: 600; }
+  #panelPlanos header .esp { flex: 1; }
+  #panelPlanos header button.activo { background: var(--acento); color: #fff; }
+  #lienzoPlanos { flex: 1; overflow: hidden; position: relative; background: #fff; border-radius: 10px; touch-action: none; cursor: grab; }
+  #lienzoPlanos img { position: absolute; left: 0; top: 0; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; max-width: none; }
+  #notaPlanos { font: 12px system-ui, sans-serif; opacity: .7; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <div id="carga" role="status" aria-live="polite">
+    <img id="logoCarga" src="logo_dec.png" alt="DEC Arquitectos" width="1057" height="225" decoding="async">
+    <p id="cejaPortada" hidden>Recorrido privado</p>
+    <h1 id="tituloCarga">Recorrido en realidad virtual</h1>
+    <p id="subPortada" hidden></p>
+    <div id="fichaPortada" hidden></div>
+    <div id="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Descarga del modelo"><div></div></div>
+    <div id="estado">Preparando el recorrido…</div>
+    <div id="entrada">
+      <button id="btnEntrarCasa" class="principal">Recorrer la casa</button>
+      <button id="btnEntrar360" style="display:none">Renders 360</button>
+      <button id="btnEntrarVR" style="display:none">Entrar a VR</button>
+    </div>
+    <p class="firma">Residencias diseñadas para entenderse antes de construirse.</p>
+  </div>
+
+  <div id="hud">
+    <div id="titulo">DEC Arquitectos<b id="tituloProyecto"></b></div>
+    <div id="aviso"></div>
+    <div id="leyendaTecnica" hidden style="position:absolute;left:50%;transform:translateX(-50%);top:max(14px,env(safe-area-inset-top));font:600 12px system-ui,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(187,85,47,.88);border-radius:999px;padding:5px 12px;pointer-events:none"></div>
+    <div id="ayuda">
+      <h3>En los visores Meta Quest</h3>
+      <p>Joystick izquierdo: caminar · Joystick derecho: girar · Gatillo derecho: apuntar al piso y soltar para saltar ahí ·
+         Botón A: siguiente punto del recorrido · Botón B: día / noche · Y (izquierdo): sonido sí / no ·
+         Clic del joystick izquierdo: música sí / no · Clic del joystick derecho: vista técnica (sin muebles · instalaciones en naranja).</p>
+      <h3>Renders 360</h3>
+      <p>Párate en un disco DEC del piso y pulsa A (o haz clic / toca el disco) para ver el render 360 de ese punto ·
+         Menú «Renders 360»: todos con miniatura · Dentro del 360: A o flechas = siguiente, joystick izquierdo = anterior / siguiente,
+         B o «Volver al recorrido» = regresar a caminar.</p>
+      <h3>En el celular</h3>
+      <p>Círculo de la izquierda: caminar · Arrastrar el dedo: mirar alrededor · Tocar el piso: ir ahí ·
+         «Mover con el celular»: mirar moviendo el teléfono · «Siguiente punto»: recorrido guiado.</p>
+      <h3>En la computadora</h3>
+      <p>W A S D o flechas: caminar · Arrastrar el mouse: mirar · Clic en el piso: ir ahí ·
+         Teclas 1 a 9: puntos del recorrido · N: día / noche · En VR, Y (control izquierdo): sonido sí / no · En VR, un control en el piso + los dos grips 1.5 s: calibrar piso · P: copiar el punto actual (para escena.json).</p>
+    </div>
+    <div id="barraBotones">
+      <button id="btnInicioKit" onclick="location.href='../index.html'">← Inicio</button>
+      <button id="btnVR" class="principal" disabled>Revisando VR…</button>
+      <button id="btnPiso" style="display:none" title="En VR: apoya un control en el piso y aprieta los dos grips 1.5 s">Calibrar piso</button>
+      <button id="btnLuz" style="display:none">Día / noche</button>
+      <button id="btnPunto" style="display:none">Siguiente punto</button>
+      <button id="btnGiro" style="display:none">Mover con el celular</button>
+      <button id="btnMusica" style="display:none">Música: sí</button>
+      <button id="btnSonido" style="display:none">Música: on</button>
+      <button id="btnOpEntrada" style="display:none">Entrada 1/4</button>
+      <button id="btnOpPaso" style="display:none">Entre 360 1/3</button>
+      <button id="btnOpMusica" style="display:none">Música 1/3</button>
+      <button id="btnMuebles" style="display:none">Muebles: on</button>
+      <button id="btnInstalaciones" style="display:none">Instalaciones</button>
+      <button id="btnPlanos" style="display:none">Planos</button>
+      <button id="btn360" style="display:none">Renders 360</button>
+      <button id="btnAyuda">Controles</button>
+      <button id="btnPantalla" style="display:none">Pantalla completa</button>
+      <button id="btnOcultarMenu">Ocultar menú</button>
+    </div>
+    <button id="pestanaMenu" aria-label="Mostrar menú" title="Mostrar menú">‹</button>
+    <img id="logoEsquina" src="logo_dec.png" alt="DEC Arquitectos" width="1057" height="225" decoding="async">
+    <div id="panelPlanos"><header><h3>Planos</h3><span id="pestanasPlanos"></span><span class="esp"></span><button id="btnPlanoMenos" aria-label="Alejar">−</button><button id="btnPlanoMas" aria-label="Acercar">+</button><button id="btnPlanoAjustar">Ajustar</button><button id="btnCerrarPlanos">Cerrar</button></header><div id="lienzoPlanos"><img id="imgPlano" alt="Plano"></div><div id="notaPlanos">Rueda o pellizco para acercar · arrastra para moverte · doble clic para ajustar</div></div>
+    <div id="galeria360"><header><h3>Renders 360</h3><button id="btnCerrarGaleria">Cerrar</button></header><div id="rejilla360"></div></div>
+    <div id="barra360"><button id="btn360Ant" aria-label="Anterior">‹</button><div id="titulo360"></div><button id="btn360Sig" aria-label="Siguiente">›</button><button id="btn360Volver">Volver al recorrido</button></div>
+    <div id="rotulo"><small id="rotuloNivel"></small><b id="rotuloNombre"></b></div>
+    <div id="debug"></div>
+    <div id="stick"><div></div></div>
+  </div>
+
+  <div id="cierre" role="dialog" aria-label="Certeza Total DEC">
+    <img src="logo_dec.png" alt="DEC Arquitectos" width="1057" height="225">
+    <h2>Certeza Total DEC<sup style="font-size:.4em">™</sup></h2>
+    <div id="pasosCierre">
+      <div><b>Entender</b><small>Tu forma de vivir</small></div>
+      <div class="aqui"><b>Visualizar</b><small>Estás aquí</small></div>
+      <div><b>Validar</b><small>Cada decisión</small></div>
+      <div><b>Construir</b><small>Con certeza</small></div>
+    </div>
+    <p>Residencias diseñadas para entenderse antes de construirse.</p>
+    <div class="botones"><button id="btnCierreOtraVez">Ver de nuevo</button><button id="btnCierreCasa" class="principal">Recorrer la casa</button></div>
+  </div>
+
+  <script type="module" src="./visor.js?v=20261228q"></script>
+</body>
+</html>

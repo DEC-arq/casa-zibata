@@ -1,0 +1,1276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<script src="trozos.js"></script><script>window.__vector = location.hash === '#maqueta-vector'; if (window.__vector) document.documentElement.classList.add('vector-on');</script>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#151816">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icono_192.png">
+<title>Presentación del anteproyecto · DEC Arquitectos</title>
+<meta name="claude:search" content="Presentación del anteproyecto de una casa: plantas con espacios, vistas 360 de cada espacio, maqueta 3D por niveles y recorrido virtual caminable en pantalla o con visor VR.">
+<!-- Presentador de anteproyecto DEC · plantilla DEC Visual (interfaz 16 dic 2026).
+     Planta interactiva (Espacios · Vistas 360° · Medidas) · Maqueta Viva · Recorrido VR · Galería 360 · Vista limpia.
+     Todo lo del proyecto sale de datos.json (misma carpeta). Ver LEEME_PLANTILLA_UI.md en el kit. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+</script>
+<style>
+  /* =====================================================================================================
+     DEC Visual · hoja única de estilos. Identidad = portada (15 dic): noche #151816, crema #F3EFE6,
+     terracota #B4532A para acciones principales y selección, Cormorant Garamond en títulos, Manrope en texto.
+     Para otro proyecto NO se toca esto: todo lo propio va en datos.json.
+     ===================================================================================================== */
+  :root {
+    --tc: #B4532A; --tc-osc: #93411F; --tc-claro: #F6DCCB; --tc-velo: rgba(180,83,42,.14);
+    --noche: #151816; --noche2: #23272A; --crema: #F3EFE6; --oro: #D6B88A;
+    --fondo: #EEECE6; --papel: #F8F7F3; --blanco: #FFFFFF; --tinta: #1B1F1D; --tinta2: #4A504C; --linea: #D2CEC4;
+    --bronce: #87683F; --zona: rgba(180,83,42,.10); --zona-on: rgba(180,83,42,.24);
+    --f-titulo: "Cormorant Garamond", Georgia, serif; --f-texto: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --radio: 12px; --radio-chico: 10px; --alto-btn: 48px; --t-btn: 16px; --sombra: 0 4px 18px rgba(21,24,22,.14);
+    --barra-alto: 64px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--tinta); font: 16px/1.5 var(--f-texto); -webkit-text-size-adjust: 100%; }
+  body { display: flex; flex-direction: column; min-height: 100dvh; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--tc); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- botones base (mismos tamaños en toda la liga) */
+  .bt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--alto-btn); padding: 10px 18px; border-radius: var(--radio-chico);
+    border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); font: 600 var(--t-btn)/1.15 var(--f-texto); text-decoration: none; white-space: nowrap; }
+  .bt:hover { border-color: var(--tinta2); }
+  .bt.on, .bt[aria-pressed=true] { background: var(--tc); border-color: var(--tc); color: #fff; }
+  .bt.prin { background: var(--tc); border-color: var(--tc); color: #fff; }
+  .bt.prin:hover { background: var(--tc-osc); }
+  .seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: var(--radio); background: var(--blanco); border: 1px solid var(--linea); box-shadow: var(--sombra); }
+  .seg button { min-height: 44px; padding: 8px 16px; border: 0; border-radius: 9px; background: transparent; color: var(--tinta2); font: 700 var(--t-btn)/1.1 var(--f-texto); white-space: nowrap; }
+  .seg button:hover { background: var(--fondo); color: var(--tinta); }
+  .seg button.on { background: var(--tc); color: #fff; }
+
+  /* ---------- encabezado (mismo lenguaje que la portada) */
+  header { display: flex; align-items: center; gap: 18px; padding: 10px 20px; background: var(--noche); color: var(--crema); flex-wrap: wrap; }
+  header .logo { height: 26px; width: auto; filter: brightness(0) invert(.92); }
+  .marca { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
+  .marca small { font: 700 12px/1.4 var(--f-texto); color: var(--oro); letter-spacing: .16em; text-transform: uppercase; }
+  .marca b { font: 500 1.75rem/1.05 var(--f-titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  nav button { min-height: var(--alto-btn); padding: 10px 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: var(--crema); font: 600 17px/1 var(--f-texto); }
+  nav button:hover { background: rgba(255,255,255,.08); }
+  nav button.on { background: var(--crema); color: var(--noche); border-color: var(--crema); }
+  nav button.pantalla { padding: 8px 14px; font-size: 20px; }
+  .acciones { display: flex; gap: 8px; align-items: center; }
+  .acciones a { display: inline-flex; align-items: center; gap: 8px; min-height: var(--alto-btn); padding: 10px 20px; border-radius: 999px; font: 700 17px/1 var(--f-texto); text-decoration: none; white-space: nowrap; }
+  .acciones .vr { background: var(--tc); color: #fff; border: 1px solid var(--tc); box-shadow: 0 2px 12px rgba(180,83,42,.35); }
+  .acciones .vr:hover { background: var(--tc-osc); }
+  .acciones .planos { color: var(--crema); border: 1px solid rgba(255,255,255,.28); }
+  .acciones .planos:hover { background: rgba(255,255,255,.08); }
+  main { flex: 1; position: relative; min-height: 0; }
+  .vista { position: absolute; inset: 0; display: none; }
+  .vista.on { display: flex; }
+
+  /* ---------- planta */
+  #vPlanta { flex-direction: row; }
+  .lienzo { flex: 1; position: relative; min-width: 0; display: flex; flex-direction: column; overflow: hidden; background: #F4F3EF; }
+  .barra-planta { position: absolute; top: 14px; left: 14px; right: 14px; z-index: 3; display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; pointer-events: none; }
+  .barra-planta > * { pointer-events: auto; }
+  .barra-planta .der { margin-left: auto; display: flex; gap: 8px; }
+  .barra-planta .der .bt, .mas > summary { box-shadow: var(--sombra); }
+  .mas { position: relative; }
+  .mas > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 16px; border-radius: var(--radio); border: 1px solid var(--linea); background: var(--blanco); font: 700 var(--t-btn)/1 var(--f-texto); color: var(--tinta2); cursor: pointer; }
+  .mas > summary::-webkit-details-marker { display: none; }
+  .mas[open] > summary { color: var(--tc); border-color: var(--tc); }
+  .mas .menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 6; display: grid; gap: 6px; min-width: 250px; padding: 10px; border-radius: var(--radio); background: var(--blanco); border: 1px solid var(--linea); box-shadow: 0 10px 30px rgba(0,0,0,.16); }
+  .mas .menu .bt { justify-content: flex-start; width: 100%; }
+  .mas .menu .bt.on::after { content: '✓'; margin-left: auto; }
+  svg.plano { flex: 1; width: 100%; height: 100%; touch-action: none; }
+  svg.capa-rotulos { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; overflow: visible; font-family: var(--f-texto); }
+  svg.capa-rotulos .clic { pointer-events: auto; cursor: pointer; }
+  svg.capa-rotulos.dibujando .clic { pointer-events: none; }
+  .rt rect { fill: rgba(250,249,246,.93); stroke: rgba(27,31,29,.14); stroke-width: 1; }
+  .capa-rotulos.compacta .rt rect { fill: rgba(250,249,246,.72); stroke-opacity: .5; }   /* planta a escala chica: píldora ligera */
+  .rt text { fill: var(--tinta); font-weight: 700; }
+  .rt text .m { fill: var(--tc-osc); font-weight: 700; }
+  .rt text .dm { fill: var(--tinta2); font-weight: 600; }
+  .rt.on rect { fill: var(--tc); stroke: var(--tc); } .rt.on text, .rt.on text .m, .rt.on text .dm { fill: #fff; }
+  .rt.sup rect { fill: rgba(255,255,255,.86); stroke: var(--tc); stroke-dasharray: 4 3; }
+  .rt.sup text { fill: var(--tc-osc); font-style: italic; font-weight: 700; }
+  .guia { stroke: var(--tinta); stroke-width: 1.4; stroke-dasharray: 3 2; opacity: .75; }
+  .guia-punto { fill: var(--tinta); }
+  .p360 .vis { fill: var(--tinta); stroke: #fff; stroke-width: 2.2; transition: r .12s; }
+  .p360 text { fill: #fff; font-weight: 800; text-anchor: middle; pointer-events: none; }
+  .p360 .toque { fill: transparent; }
+  .p360:hover .vis, .p360.hover .vis { fill: var(--tc-osc); }
+  .p360.on .vis { fill: var(--tc); stroke: #fff; stroke-width: 3; }
+  .p360.on .halo { fill: none; stroke: var(--tc); stroke-width: 3; opacity: .55; }
+  .p360.proceso .vis { fill: rgba(248,247,243,.95); stroke: var(--tinta); stroke-dasharray: 4 3; } .p360.proceso text { fill: var(--tinta); }
+  .letra-m circle { fill: var(--blanco); stroke: var(--tc); stroke-width: 2; } .letra-m text { fill: var(--tc-osc); font-weight: 800; text-anchor: middle; }
+  .num-m circle { fill: var(--tc); stroke: #fff; stroke-width: 2; } .num-m text { fill: #fff; font-weight: 800; text-anchor: middle; }
+  .zona { fill: transparent; stroke: none; cursor: pointer; transition: fill .15s; }
+  .zona:hover { fill: rgba(180,83,42,.08); }
+  .zona.on { fill: rgba(180,83,42,.22); stroke: var(--tc); stroke-width: .08; stroke-dasharray: .35 .2; }
+  .zona.vacio { fill: url(#rayas); }
+  #plano.sin-tramas .sup-poli { display: none; }
+  .sup-poli { pointer-events: none; stroke-width: .06; stroke-dasharray: .3 .18; }
+  .sup-poli.doble_altura { fill: url(#patDoble); stroke: #B4532A; }
+  .sup-poli.vacio { fill: url(#patVacio); stroke: #4F7F95; }
+  .sup-poli.azotea { fill: url(#patAzotea); stroke: #5A605C; }
+  .sup-poli.terraza { fill: rgba(121,140,84,.16); stroke: #6E7F4C; }
+  .leyenda-plano { position: absolute; left: 14px; bottom: calc(var(--barra-alto) + 22px); z-index: 2; display: flex; flex-wrap: wrap; gap: 6px 14px; max-width: calc(100% - 28px);
+    padding: 8px 12px; border-radius: var(--radio-chico); background: rgba(250,249,246,.94); border: 1px solid var(--linea); font-size: 15px; font-weight: 600; color: var(--tinta); }
+  .leyenda-plano:empty { display: none; }
+  .leyenda-plano .ley-t { min-height: 36px; padding: 4px 10px; border: 1px solid var(--linea); border-radius: 999px; background: var(--blanco); font: 700 14px/1 var(--f-texto); color: var(--tinta); cursor: pointer; }
+  .leyenda-plano .nota-medidas { flex-basis: 100%; }
+  .leyenda-plano b { color: var(--tc-osc); font-weight: 800; margin-right: 4px; }
+  .leyenda-plano i { display: inline-block; width: 18px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px dashed currentColor; }
+  .leyenda-plano i.doble_altura { color: #B4532A; background: repeating-linear-gradient(45deg, rgba(180,83,42,.45) 0 2px, rgba(180,83,42,.08) 2px 6px); }
+  .leyenda-plano i.vacio { color: #4F7F95; background: rgba(79,127,149,.2); }
+  .leyenda-plano i.azotea { color: #5A605C; background: repeating-linear-gradient(-45deg, rgba(90,96,92,.4) 0 1.5px, rgba(90,96,92,.1) 1.5px 5px); }
+  .leyenda-plano i.terraza { color: #6E7F4C; background: rgba(121,140,84,.25); }
+  .leyenda-plano .aprox { color: var(--tinta2); font-weight: 500; font-size: 14px; }
+
+  /* lista lateral plegable */
+  aside { width: 340px; border-left: 1px solid var(--linea); background: var(--papel); display: flex; flex-direction: column; min-height: 0; }
+  #vPlanta.sin-lista aside { display: none; }
+  aside .cab { padding: 18px 18px 10px; border-bottom: 1px solid var(--linea); }
+  aside h2 { font: 600 1.85rem/1.1 var(--f-titulo); margin: 0; }
+  aside .sub { color: var(--tinta2); font-size: 15px; margin: 4px 0 0; }
+  aside .cuerpo { overflow: auto; padding: 12px 14px 18px; flex: 1; }
+  aside .m2 { color: var(--tc-osc); font-weight: 700; }
+  aside p { color: var(--tinta2); margin: 8px 0; }
+  .lista { display: grid; gap: 6px; }
+  .lista button { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; text-align: left; min-height: 52px; border: 1px solid var(--linea); background: var(--blanco); border-radius: var(--radio-chico); padding: 6px 10px 6px 6px; font-size: 16px; font-weight: 600; color: var(--tinta); }
+  .lista button:hover, .lista button.hover { border-color: var(--tc); }
+  .lista button.on { border-color: var(--tc); background: var(--tc-velo); box-shadow: inset 4px 0 0 var(--tc); }
+  .lista button small { color: var(--tc-osc); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .lista img, .lista .en-proceso { width: 78px; height: 44px; object-fit: cover; border-radius: 6px; display: block; }
+  .lista .n360 { display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 50%; background: var(--tinta); color: #fff; font-size: 14px; font-weight: 800; }
+  .lista button.on .n360 { background: var(--tc); }
+  .lista .let { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--tc); color: var(--tc-osc); font-weight: 800; }
+  .lista .sw { width: 30px; height: 22px; border-radius: 4px; }
+  .lista h3 { font: 700 13px/1.2 var(--f-texto); letter-spacing: .1em; text-transform: uppercase; color: var(--tinta2); margin: 14px 2px 2px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: var(--alto-btn); border: 1px solid var(--tc); background: var(--tc); color: #fff; border-radius: var(--radio-chico); padding: 10px 16px; font-weight: 700; font-size: 16px; text-decoration: none; margin: 4px 6px 4px 0; }
+  .btn.claro { background: var(--blanco); color: var(--tinta); border-color: var(--linea); }
+  .ayuda { font-size: 15px; color: var(--tinta2); }
+  .cotas { display: none; pointer-events: none; }
+  svg.plano.con-cotas .cotas { display: inline; }
+  svg.plano .cotas line { stroke: #1F2422; stroke-width: .025; }
+  svg.plano .cotas text { font: 700 .3px Manrope, system-ui, sans-serif; fill: #1F2422; text-anchor: middle; paint-order: stroke; stroke: rgba(248,247,243,.95); stroke-width: .09; stroke-linejoin: round; }
+  svg.plano.dibujando .zona { pointer-events: none; }
+  svg.plano.dibujando { cursor: crosshair; }
+  #vPlanta.noche .lienzo { background: #1B1D1C; }
+  #vPlanta.noche .escala text { fill: #ECEAE3; } #vPlanta.noche .escala rect:first-child { fill: #ECEAE3; }
+  .aviso-pellizco { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 4; background: rgba(21,24,22,.86); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 15px; font-weight: 600; pointer-events: none; transition: opacity .8s; white-space: nowrap; }
+  .aviso-pellizco.fuera { opacity: 0; }
+  .btn-completa { position: absolute; right: 14px; bottom: calc(var(--barra-alto) + 22px); z-index: 3; min-height: var(--alto-btn); padding: 8px 16px; border-radius: 999px; border: 1px solid var(--linea); background: rgba(250,249,246,.96); color: var(--tinta); font: 700 15px/1.1 var(--f-texto); box-shadow: var(--sombra); cursor: pointer; white-space: nowrap; }
+  .btn-completa:hover { border-color: var(--tc); color: var(--tc-osc); }
+  /* barra de herramientas: solo Dibujar · Medir · Enviar nota; colores, deshacer, borrar, corte y aislar aparecen al activar su herramienta */
+  /* 16 dic (David): ✂ Corte y 📦 Aislar siempre visibles */ .herr-obs:not([data-grp=rayar]) .sec-rayar, .herr-obs:not([data-grp]) .sec-obs, .herr-obs[data-grp=""] .sec-obs { display: none !important; }
+
+  /* ---------- herramientas (planta y maqueta): barra abajo, agrupadas */
+  .herr-obs { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; max-width: calc(100% - 28px); overflow-x: auto;
+    background: rgba(250,249,246,.96); border: 1px solid var(--linea); border-radius: var(--radio); padding: 6px 8px; box-shadow: var(--sombra); }
+  .herr-obs .grupo-t { font: 800 12px/1.1 var(--f-texto); letter-spacing: .1em; text-transform: uppercase; color: var(--tinta2); padding: 0 4px 0 6px; white-space: nowrap; }
+  .herr-obs .sep { width: 1px; align-self: stretch; background: var(--linea); margin: 2px 4px; flex: 0 0 auto; }
+  .herr-obs button { flex: 0 0 auto; min-height: var(--alto-btn); padding: 8px 14px; border: 1px solid var(--linea); background: var(--blanco); border-radius: var(--radio-chico); font: 700 15px/1.1 var(--f-texto); color: var(--tinta); white-space: nowrap; }
+  .herr-obs button:hover { border-color: var(--tinta2); }
+  .herr-obs button.on { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .herr-obs button.grabando { background: #D7372B; color: #fff; border-color: #D7372B; }
+  .herr-obs button.principal { background: var(--tc); color: #fff; border-color: var(--tc); }
+  .herr-obs button[disabled] { opacity: .4; }
+  .colores-obs { display: inline-flex; gap: 6px; align-items: center; padding: 0 2px; flex: 0 0 auto; }
+  .colores-obs .col { width: 36px; height: 36px; min-height: 36px !important; padding: 0 !important; border-radius: 50% !important; background: var(--c) !important; border: 3px solid #fff !important; box-shadow: 0 0 0 1px #9A9E9A; }
+  .colores-obs .col.on { box-shadow: 0 0 0 3px var(--tinta); }
+  .aviso-obs { display: none; position: absolute; left: 50%; top: 84px; transform: translateX(-50%); z-index: 4; background: var(--noche); color: var(--crema); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 17px; text-align: center; max-width: 92%; }
+  #lienzoMaq { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; touch-action: none; }
+  #lienzoMaq.dibujando { pointer-events: auto; cursor: crosshair; }
+  #dlgObs { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; padding: 16px; }
+  #dlgObs.on { display: flex; }
+  .caja-obs { background: var(--papel); border-radius: 16px; padding: 22px; width: min(560px, 100%); display: grid; gap: 12px; }
+  .caja-obs h3 { margin: 0; font: 600 1.9rem var(--f-titulo); }
+  .caja-obs textarea { min-height: 110px; font: inherit; font-size: 18px; padding: 12px; border-radius: var(--radio-chico); border: 1px solid var(--linea); background: var(--blanco); }
+  .caja-obs .fila { display: flex; gap: 8px; align-items: center; }
+
+  /* ---------- maqueta */
+  #vMaqueta canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .panel-maq { position: absolute; left: 14px; top: 14px; z-index: 3; display: grid; gap: 10px; max-width: calc(100% - 28px); }
+  .panel-maq .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .panel-maq .grupos { display: inline-flex; gap: 6px; padding: 4px; border-radius: var(--radio); background: rgba(250,249,246,.94); border: 1px solid var(--linea); box-shadow: var(--sombra); width: max-content; max-width: 100%; flex-wrap: wrap; }
+  .panel-maq .grupos button, .panel-maq .bt { min-height: 44px; padding: 8px 14px; border-radius: 9px; border: 1px solid transparent; background: transparent; font: 700 var(--t-btn)/1.1 var(--f-texto); color: var(--tinta2); white-space: nowrap; }
+  .panel-maq .bt { background: var(--blanco); border-color: var(--linea); min-height: 52px; box-shadow: var(--sombra); color: var(--tinta); }
+  .panel-maq .grupos button:hover { background: var(--fondo); }
+  .panel-maq .grupos button.abierto { background: var(--tinta); color: #fff; }
+  .panel-maq .grupos button.activo:not(.abierto)::after { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); margin-left: 6px; vertical-align: 2px; }
+  .panel-maq .sub, .corte-maq { display: none; gap: 8px; padding: 12px 14px; border-radius: var(--radio); background: rgba(250,249,246,.96); border: 1px solid var(--linea); box-shadow: var(--sombra); width: max-content; max-width: 100%; }
+  .panel-maq .sub.on, .corte-maq.on { display: grid; }
+  .panel-maq .sub .fila > span, .corte-maq label > span { font-weight: 700; font-size: 15px; color: var(--tinta2); min-width: 64px; }
+  .panel-maq .sub b { font-size: 16px; min-width: 96px; }
+  .panel-maq input[type=range] { width: 240px; height: 36px; accent-color: var(--tc); }
+  .panel-maq .sub button { min-height: 44px; padding: 8px 16px; border-radius: 9px; border: 1px solid var(--linea); background: var(--blanco); font: 700 15px/1 var(--f-texto); color: var(--tinta2); }
+  .panel-maq .sub button.on { background: var(--tc); border-color: var(--tc); color: #fff; }
+  .corte-maq label { display: grid; grid-template-columns: 96px 220px 52px; align-items: center; gap: 8px; }
+  .corte-maq label[hidden] { display: none; }
+  .corte-maq input[type=range] { width: 220px; }
+  .corte-maq .inv { min-height: 44px; padding: 4px 8px; font-size: 18px; border-radius: 9px; border: 1px solid var(--linea); background: var(--blanco); }
+  .corte-maq .inv.on { background: var(--tinta); color: #fff; }
+  .corte-maq .quitar { justify-self: start; min-height: 44px; padding: 6px 14px; border-radius: 9px; border: 1px solid var(--linea); background: var(--blanco); font: 700 15px/1 var(--f-texto); }
+  .cargando { position: absolute; inset: 0; display: grid; place-items: center; color: var(--tinta2); font-weight: 600; pointer-events: none; }
+  #maqCarga { background: var(--noche) center/cover no-repeat; color: var(--crema); }
+  #maqCarga::before { content: ''; position: absolute; inset: 0; background: rgba(21,24,22,.55); }
+  #maqCarga span { position: relative; display: grid; gap: 14px; justify-items: center; font-size: 19px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  #maqCarga i { display: block; width: min(340px, 70vw); height: 8px; border-radius: 4px; background: rgba(255,255,255,.28); overflow: hidden; }
+  #maqCarga i::after { content: ''; display: block; height: 100%; width: var(--p, 4%); background: var(--oro); transition: width .3s; }
+  body.maq-cargando #vMaqueta .panel-maq, body.maq-cargando #herrMaq, body.maq-cargando #avisoMaq { visibility: hidden !important; }
+  .cotas-seccion { display: none; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; font-family: Manrope, system-ui; font-size: 14px; font-weight: 800; }
+  .cotas-seccion .c { stroke: #0E6BA8; stroke-width: 1.4; } .cotas-seccion .n { stroke: #6b6f6c; stroke-width: 1; stroke-dasharray: 6 5; }
+  .cotas-seccion .p { stroke: #0E6BA8; stroke-width: .7; opacity: .75; } .cotas-seccion .sel { stroke: var(--tc); stroke-width: 2.2; }
+  .cotas-seccion .ayuda-cota { fill: var(--tc); font-size: 16px; }
+  .cotas-seccion text { fill: #0E6BA8; paint-order: stroke; stroke: #fff; stroke-width: 3px; } .cotas-seccion .tn { fill: #3a3d3b; }
+  .cotas-seccion .nom-sec rect { fill: rgba(248,247,243,.94); stroke: rgba(31,36,34,.18); stroke-width: 1; } .cotas-seccion .nom-sec text { fill: #1F2422; stroke: none; font-weight: 700; }
+  .dir-corte, .fch-b { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .dir-corte { position: absolute; left: 50%; top: 80px; transform: translateX(-50%); z-index: 6; background: rgba(250,249,246,.98); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: var(--sombra); padding: 10px 14px; max-width: calc(100% - 24px); }
+  .dir-corte[hidden], .fachadas[hidden] { display: none; }
+  .dir-corte button, .fch-b button { min-height: 44px; padding: 8px 14px; border-radius: 9px; border: 1px solid var(--linea); background: var(--blanco); font: 700 15px/1 var(--f-texto); color: var(--tinta2); }
+  .dir-corte [data-d], .fch-b button.on { background: var(--tc); border-color: var(--tc); color: #fff; }
+  .fachadas { position: absolute; inset: 0; z-index: 7; background: #fff; display: flex; flex-direction: column; }
+  .fch-b { padding: 10px; border-bottom: 1px solid var(--linea); } .fch-v { flex: 1; min-height: 0; overflow: auto; cursor: grab; touch-action: none; }
+  .fch-v img { display: block; margin: 0 auto; max-width: none; user-select: none; }
+  .dir-corte { width: max-content; }
+  @media (max-width: 700px) { .en-seccion #vMaqueta .barra-seccion { left: 8px; right: 8px; top: 8px; transform: none; max-width: none; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; } .barra-seccion > * { flex: none; white-space: nowrap; } .dir-corte { width: calc(100% - 24px); } .cotas-seccion .npt { font-size: 11px; } .cotas-seccion .npt-n { font-size: 8.5px; } }
+  .en-seccion #herrMaq { display: none !important; }
+  .poche-seccion { display: none; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .cotas-seccion .nom-sec rect { display: none; } .cotas-seccion .nom-sec text { stroke: #fff; stroke-width: 3px; font-weight: 600; }
+  .cotas-seccion .n { stroke: #8a8a8a; stroke-width: .8; } .cotas-seccion .c, .cotas-seccion .p { stroke: #4a4a4a; stroke-width: 1; } .cotas-seccion .c.sel { stroke: var(--tc); stroke-width: 2.2; }
+  .cotas-seccion text { fill: #2a2a2a; font-weight: 600; } .cotas-seccion .npt-t, .cotas-seccion .en { fill: #282828; } .cotas-seccion .eb { fill: #fff; } .cotas-seccion .en, .cotas-seccion .eb { stroke: #282828; stroke-width: 1; }
+  .cotas-seccion .npt-l { stroke: #282828; stroke-width: 1; } .cotas-seccion .npt { font-size: 14px; font-weight: 500; } .cotas-seccion .npt-n { font-size: 10.5px; font-weight: 500; fill: #5a5a5a; } .cotas-seccion .tit-c { font-size: 24px; font-weight: 400; fill: #3c3c3c; letter-spacing: .02em; }
+  .barra-seccion { display: none; position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 4; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 28px);
+    background: rgba(250,249,246,.97); border: 1px solid var(--linea); border-radius: var(--radio); padding: 8px 12px; box-shadow: var(--sombra); }
+  .barra-seccion button { border: 1px solid var(--linea); background: var(--blanco); border-radius: 9px; padding: 8px 14px; font-size: 15px; font-weight: 700; min-height: 44px; color: var(--tinta2); }
+  .barra-seccion button.on { background: var(--tc); border-color: var(--tc); color: #fff; }
+  .barra-seccion .sep-nv { margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--linea); font-size: 14px; color: var(--tinta2); font-weight: 700; }
+  .aviso-caja { display: none; position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 3; background: var(--noche); color: var(--crema); padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 16px; pointer-events: none; text-align: center; max-width: 90%; }
+
+  /* ---------- 360 */
+  #vGaleria { overflow: auto; padding: 18px; display: none; }
+  #vGaleria.on { display: block; }
+  #rejilla { display: block; max-width: 1400px; margin: 0 auto; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .rejilla button { position: relative; border: 1px solid var(--linea); background: var(--blanco); border-radius: var(--radio); padding: 0; overflow: hidden; text-align: left; }
+  .rejilla button:hover { border-color: var(--tc); box-shadow: 0 0 0 1px var(--tc); }
+  .rejilla img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .rejilla span { display: block; padding: 10px 12px 2px; font-weight: 700; font-size: 16px; }
+  .rejilla small { display: block; padding: 0 12px 12px; color: var(--tinta2); font-size: 15px; }
+  .rejilla .marca360 { position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 6px; background: rgba(21,24,22,.75); color: #fff; font-size: 14px; font-weight: 700; pointer-events: none; }
+  #rejilla h2.grupo360 { font: 600 30px/1.1 var(--f-titulo); margin: 24px 2px 12px; }
+  #rejilla h2.grupo360:first-child { margin-top: 4px; }
+  #rejilla h2.grupo360 small { font: 500 16px var(--f-texto); color: var(--tinta2); margin-left: 10px; }
+  #visor360 { position: fixed; inset: 0; z-index: 70; background: #000; display: none; }
+  #visor360.on { display: block; }
+  #visor360 canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .barra360 { position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 10px; align-items: center; padding: 12px 16px; color: #fff; background: linear-gradient(rgba(0,0,0,.6), transparent); font-weight: 600; }
+  .barra360 b { font: 600 1.5rem var(--f-titulo); }
+  .barra360 button { min-height: var(--alto-btn); border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.4); color: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 16px; }
+  .barra360 .sep { flex: 1; }
+  .en-proceso { display: inline-grid; place-items: center; width: 78px; height: 44px; border-radius: 6px; background: #E7E5DF; color: #6F7470; font-size: 11px; font-weight: 700; text-align: center; line-height: 1.1; }
+  .en-proceso.grande { width: 100%; height: auto; aspect-ratio: 16 / 9; font-size: 18px; border-radius: 0; }
+  .aviso-proceso { position: fixed; inset: 0; z-index: 75; display: none; place-items: center; background: rgba(0,0,0,.35); }
+  .aviso-proceso.on { display: grid; }
+  .aviso-proceso > div { background: var(--papel); border-radius: 16px; padding: 22px 28px; display: grid; gap: 6px; text-align: center; max-width: 420px; }
+  .aviso-proceso b { font: 600 1.6rem var(--f-titulo); } .aviso-proceso span { font-weight: 800; color: var(--tc); font-size: 18px; } .aviso-proceso small { color: var(--tinta2); font-size: 15px; }
+
+  /* ---------- recorrido (vista de respaldo; el botón del encabezado entra directo) */
+  #vRecorrido { align-items: center; justify-content: center; padding: 24px; text-align: center; }
+  #vRecorrido .caja { max-width: 560px; }
+  #vRecorrido h2 { font: 600 2.2rem/1.1 var(--f-titulo); margin: 0 0 10px; }
+
+  /* ---------- pantalla completa del navegador: encabezado delgado */
+  body.completa header { padding: 6px 14px; } body.completa .marca small { display: none; } body.completa .marca b { font-size: 1.3rem; }
+
+  /* ---------- portada (15 dic) */
+  #portada { position: fixed; inset: 0; z-index: 80; background: var(--noche); color: var(--crema); display: grid; grid-template-columns: 1.55fr 1fr; overflow: hidden; }
+  #portada[hidden] { display: none !important; }   /* 16 dic: con #planta en la dirección la portada «oculta» tapaba todo */
+  #portada.fuera { opacity: 0; pointer-events: none; transition: opacity .45s; }
+  #portada .foto { position: relative; background: #000 center/cover no-repeat; }
+  #portada .foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(21,24,22,0) 55%, rgba(21,24,22,.95)); }
+  #portada .lado { display: flex; flex-direction: column; padding: 44px 46px; gap: 14px; overflow: auto; }
+  #portada .lado img.logo { width: 150px; filter: brightness(0) invert(.92); }
+  #portada .ceja { letter-spacing: .2em; text-transform: uppercase; font-size: 14px; color: var(--oro); margin-top: 18px; }
+  #portada h1 { font: 500 52px/1.02 var(--f-titulo); margin: 0; }
+  #portada .sub { color: #D8D4CB; font-size: 19px; line-height: 1.35; margin: 0 0 8px; }
+  #portada .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #portada .mini div { aspect-ratio: 16/10; border-radius: 10px; background: center/cover no-repeat; }
+  #portada .entradas { display: grid; gap: 10px; margin-top: 6px; }
+  #portada .entradas button, #portada .entradas a { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-decoration: none; text-align: left;
+     background: rgba(255,255,255,.06); color: var(--crema); border: 1px solid rgba(255,255,255,.14); border-radius: var(--radio); padding: 14px 18px; font-size: 17px; font-weight: 600; cursor: pointer; }
+  #portada .entradas small { display: block; font-weight: 400; font-size: 15px; line-height: 1.3; color: #C4C0B7; margin-top: 3px; }
+  #portada .entradas .prin { background: var(--tc); border-color: var(--tc); }
+  #portada .entradas .prin small { color: var(--tc-claro); }
+  #portada .entradas b { font-size: 22px; font-weight: 400; opacity: .8; }
+
+  /* ---------- tableta (≤ 1100 px): lista como hoja inferior plegable */
+  @media (max-width: 1100px) {
+    header { gap: 10px 14px; padding: 10px 16px; }
+    .marca b { font-size: 1.45rem; }
+    nav { margin-left: 0; order: 3; width: 100%; }
+    nav button { flex: 1; padding: 10px 12px; }
+    .acciones { margin-left: auto; }
+    #vPlanta { flex-direction: column; }
+    aside { width: auto; border-left: 0; border-top: 1px solid var(--linea); max-height: 32%; }
+    aside .cab { padding: 12px 16px 8px; } aside h2 { font-size: 1.5rem; }
+    nav button.pantalla { flex: 0 0 auto; }
+    .herr-obs .grupo-t { display: none; }
+    .herr-obs button { padding: 8px 11px; }
+  }
+  /* ---------- portada en tableta/celular */
+  @media (max-width: 900px) { #portada { grid-template-columns: 1fr; grid-template-rows: 32vh auto; } #portada .foto::after { background: linear-gradient(180deg, rgba(21,24,22,0) 50%, var(--noche)); } #portada .lado { padding: 18px 20px 28px; } #portada h1 { font-size: 38px; } #portada .mini { display: none; } }
+  /* ---------- celular (≤ 600 px) */
+  @media (max-width: 600px) {
+    :root { --alto-btn: 46px; --t-btn: 16px; --barra-alto: 58px; }
+    header { padding: 8px 10px; gap: 8px; }
+    header .logo { display: none; }
+    header { flex-wrap: wrap; } .marca { flex: 1; } .acciones { margin-left: 0; }
+    .marca small { font-size: 11px; } .marca b { font-size: 1.2rem; max-width: 200px; }
+    .acciones a { min-height: 42px; padding: 8px 12px; font-size: 15px; }
+    .acciones .planos { display: none; }
+    nav { gap: 4px; } nav button { min-height: 44px; font-size: 15px; padding: 8px 6px; }
+    nav button.pantalla { display: none; }
+    .barra-planta { top: 8px; left: 8px; right: 8px; gap: 6px; }
+    .barra-planta .seg { box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    .barra-planta .seg button { min-height: 42px; padding: 6px 10px; font-size: 15px; }
+    #modos { order: 3; width: 100%; } #modos button { flex: 1; }
+    .barra-planta .der .bt { min-height: 46px; padding: 8px 12px; }
+    .barra-planta .der .txt { display: none; }
+    .mas > summary { min-height: 46px; padding: 8px 14px; font-size: 20px; } .mas > summary .txt { display: none; }
+    .barra-planta .der { margin-left: auto; } #niveles button { padding: 6px 9px; }
+    .aviso-pellizco { top: auto; bottom: 80px; }
+    .herr-obs { left: 8px; right: 8px; bottom: 8px; transform: none; max-width: none; padding: 4px 6px; gap: 4px; }
+    .herr-obs .grupo-t { display: none; }
+    .herr-obs button { min-height: 44px; padding: 6px 10px; font-size: 14px; }
+    .colores-obs .col { width: 32px; height: 32px; min-height: 32px !important; }
+    #guardarObs, #guardarMaq { order: -1; }
+    .leyenda-plano { font-size: 14px; left: 8px; max-width: calc(100% - 16px); bottom: 118px; }
+    .btn-completa { right: 8px; bottom: 66px; min-height: 46px; padding: 6px 14px; font-size: 14px; }
+    .panel-maq { left: 8px; top: 8px; max-width: calc(100% - 16px); gap: 6px; }
+    .panel-maq #cortes { width: 100%; } .panel-maq #cortes button { flex: 1; padding: 6px 4px; font-size: 15px; }
+    .panel-maq .bt { min-height: 46px; padding: 6px 12px; } .panel-maq .bt .txt { display: none; }
+    .panel-maq .grupos button { padding: 6px 10px; font-size: 15px; }
+    .panel-maq input[type=range] { width: 170px; }
+    .corte-maq label { grid-template-columns: 82px 1fr 48px; } .corte-maq input[type=range] { width: 100%; min-width: 120px; }
+    .aviso-obs { top: 120px; font-size: 15px; }
+    aside { max-height: 46%; }
+    .aviso-pellizco { bottom: 128px; }
+    #herrPlanta .sep, #herrMaq .sep { display: none; }
+  }
+  /* celular acostado (ronda final 16 dic): encabezado y barras en un solo renglón para que la planta y la maqueta tengan alto útil */
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { flex-wrap: nowrap; padding: 4px 10px; gap: 8px; } header .logo, .marca { display: none; }
+    nav { flex-wrap: nowrap; margin-left: 0; } nav button { min-height: 40px; padding: 6px 14px; font-size: 15px; }
+    .acciones { margin-left: auto; } .acciones a { min-height: 40px; padding: 6px 14px; font-size: 15px; }
+    .barra-planta { top: 6px; left: 6px; right: 6px; gap: 6px; flex-wrap: nowrap; }
+    .barra-planta .seg button { min-height: 40px; padding: 4px 10px; font-size: 14px; }
+    #modos { order: 0; width: auto; } #modos button { flex: 0 0 auto; }
+    .barra-planta .der .txt, .mas > summary .txt, .panel-maq .bt .txt { display: none; }
+    .barra-planta .der .bt, .mas > summary { min-height: 40px; padding: 4px 12px; }
+    .herr-obs { bottom: 6px; padding: 3px 6px; } .herr-obs button { min-height: 40px; }
+    .btn-completa { bottom: 58px; min-height: 40px; }
+    .leyenda-plano { display: none; }
+    .panel-maq { top: 6px; left: 6px; gap: 4px; } .panel-maq .fila { flex-wrap: nowrap; }
+    .panel-maq #cortes { width: auto; } .panel-maq .bt, .panel-maq .seg button, .panel-maq .grupos button { min-height: 40px; padding: 4px 10px; font-size: 14px; }
+  }
+  @media (min-width: 601px) { .leyenda-plano { max-width: calc(100% - 250px); } }
+  @media (min-width: 1101px) { .leyenda-plano:has(i.doble_altura) { left: auto; right: 222px; max-width: 460px; } }
+</style>
+<link rel="stylesheet" href="dec-interfaz.css?v=20261218d">
+<style>.vector-on #filaSol,.vector-on [data-grupo=filaSol],.vector-on #filaMuebles,.vector-on [data-grupo=filaMuebles]{display:none!important}</style></head>
+<body>
+<div id="portada" hidden>
+  <div class="foto" id="porFoto"></div>
+  <div class="lado">
+    <img class="logo" src="logo_dec.png" alt="DEC Arquitectos" onerror="this.remove()">
+    <div class="ceja" id="porCeja">Anteproyecto</div>
+    <h1 id="porTit"></h1>
+    <p class="sub" id="porSub">Recorra su casa antes de construirla.</p>
+    <div class="mini" id="porMini"></div>
+    <div class="entradas">
+      <a class="prin" href="recorrido/index.html" data-enlace="recorrido"><span>Recorrer la casa<small>Caminar por dentro, en pantalla o con visor VR</small></span><b>→</b></a>
+      <button data-ir="vPlanta"><span>Planos paramétricos<small>Espacios, medidas y puntos de vista</small></span><b>→</b></button>
+      <button data-ir="vGaleria"><span>Renders 360<small>Vistas fotorrealistas por planta y exteriores</small></span><b>→</b></button>
+      <button data-ir="vMaqueta"><span>Maqueta Viva<small>La casa completa, por niveles y con cortes</small></span><b>→</b></button>
+      <a href="planos.html" data-enlace="planos"><span>Planos del anteproyecto<small>Láminas para revisar e imprimir</small></span><b>→</b></a>
+      <a href="arte.html"><span>Arte<small>La lámina final, con su portada</small></span><b>→</b></a>
+      <a href="proceso.html"><span>Proceso de diseño<small>Fotos, planos y resultado de cada espacio</small></span><b>→</b></a>
+    </div>
+  </div>
+</div>
+
+<header>
+  <img class="logo" src="logo_dec.png" alt="DEC Arquitectos" onerror="this.remove()">
+  <div class="marca"><small id="cejaProy">Anteproyecto</small><b id="nombreProy">Residencia</b></div>
+  <nav aria-label="Secciones">
+    <button id="btnInicio" title="Portada del proyecto">⌂ Inicio</button>
+    <button data-v="vPlanta" class="on">Plantas</button>
+    <button data-v="vMaqueta">Maqueta Viva</button>
+    <button data-v="vGaleria">Vistas 360°</button>
+    <button id="btnPantalla" class="pantalla" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+  </nav>
+  <div class="acciones">
+    <a class="planos" href="arte.html" id="btnArte">Arte</a><a class="planos" href="proceso.html" id="btnProceso">Proceso de diseño</a><a class="planos" href="planos.html" data-enlace="planos" id="btnPlanos">Planos</a>
+    <a id="btnRecorridoVR" class="vr" href="recorrido/index.html" data-enlace="recorrido">Recorrer la casa</a>
+  </div>
+</header>
+<main>
+  <section class="vista on" id="vPlanta">
+    <div class="lienzo">
+      <div class="barra-planta vl-ocultar">
+        <div class="seg" id="niveles" role="group" aria-label="Nivel"></div>
+        <div class="seg" id="modos" role="group" aria-label="Qué ver en la planta">
+          <button data-modo="espacios" title="Plano amueblado con el nombre de cada espacio">Espacios</button>
+          <button data-modo="vistas" title="Puntos para entrar a cada vista 360°">Vistas 360°</button>
+          <button data-modo="medidas" title="Superficie aproximada de cada espacio (m² de ArchiCAD)">Medidas</button>
+        </div>
+        <details class="mas" id="masPlanta"><summary aria-label="Opciones de vista" title="Opciones de vista"><span aria-hidden="true">⋯</span><span class="txt">Opciones de vista</span></summary><div class="menu" id="menuMas">
+          <button class="bt on" id="btnNum" title="Cambia los nombres por números, con la lista a un lado">Nombres con números</button>
+          <button class="bt" id="btnLimpio" title="Oculta nombres, números y puntos">Solo el plano</button>
+          <span id="plMuebles" hidden><button class="bt" data-mu="1">Con muebles</button><button class="bt" data-mu="0">Sin muebles</button></span>
+          <span id="sombras" hidden><button data-s="__suave">Suaves</button><button data-s="" class="on">Medias</button><button data-s="__orig">Originales</button></span>
+        </div></details>
+        <div class="der">
+          <button class="bt" id="btnLimpiaPl" title="Solo el plano, a toda la pantalla"><span aria-hidden="true">⤢</span><span class="txt">Pantalla completa</span></button>
+          <button class="bt" id="verLista" aria-expanded="true" title="Mostrar u ocultar la lista"><span aria-hidden="true">☰</span><span class="txt">Lista</span></button>
+        </div>
+      </div>
+      <svg class="plano" id="plano" xmlns="http://www.w3.org/2000/svg" aria-label="Planta arquitectónica"></svg>
+      <svg class="capa-rotulos" id="capaRotulos" xmlns="http://www.w3.org/2000/svg" aria-hidden="false"></svg>
+      <div class="leyenda-plano vl-ocultar" id="leyendaPlano"></div>
+      <button class="btn-completa vl-ocultar" id="btnCompleta" title="Volver a ver la planta completa (también: doble clic)"><span aria-hidden="true">⊞</span> Ver planta completa</button>
+      <div class="herr-obs vl-ocultar" id="herrPlanta">
+        <span class="grupo-t">Anotar</span>
+        <button data-h="rayar" data-grp="rayar">✏️ Dibujar</button><span class="colores-obs sec-rayar"><button class="col on" data-c="#D7372B" style="--c:#D7372B" aria-label="Rojo"></button><button class="col" data-c="#1F6FD1" style="--c:#1F6FD1" aria-label="Azul"></button><button class="col" data-c="#E8B400" style="--c:#E8B400" aria-label="Amarillo"></button></span><button id="deshacerObs" class="sec-obs" title="Deshacer" aria-label="Deshacer">↶</button><button id="borrarObs" class="sec-obs">Borrar</button>
+        <span class="sep"></span><span class="grupo-t">Medir</span>
+        <button data-h="medir" data-grp="medir" title="Toca dos puntos para medir">📏 Medir</button><button data-h="seccion" data-grp="medir" class="sec-medir" title="Toca dos puntos: se abre la casa cortada en esa línea, con medidas">✂ Corte</button><button id="btnFachadas" title="Ver las fachadas del anteproyecto">🏠 Fachadas</button><button data-h="caja" data-grp="medir" class="sec-medir" title="Toca dos esquinas: se abre la maqueta solo con esa zona">📦 Aislar una zona</button><button id="vozObs" hidden>🎙 Voz</button>
+        <span class="sep"></span><button id="guardarObs" class="principal" title="Mandar una observación de esta planta a DEC Arquitectos">📝 Enviar nota</button>
+      </div>
+      <div id="avisoObs" class="aviso-obs"></div>
+      <div id="dirCorte" class="dir-corte" role="group" aria-label="Hacia dónde mira el corte" hidden><b>¿Hacia dónde mira el corte?</b><button data-d="1"></button><button data-d="2"></button><button id="dirNo" aria-label="Cancelar el corte">✕</button></div>
+      <div id="fachadas" class="fachadas" hidden><div class="fch-b"><button data-f="fachada_principal" class="on">Fachada principal</button><button data-f="fachada_posterior">Fachada posterior</button><button id="fchNo">✕ Cerrar</button></div><div class="fch-v"><img alt="Fachada del anteproyecto" draggable="false"></div></div>
+    </div>
+    <aside id="ficha" class="vl-ocultar"></aside>
+  </section>
+  <section class="vista" id="vMaqueta">
+    <div class="panel-maq vl-ocultar" id="panelMaq">
+      <div class="fila">
+        <div class="seg" id="cortes" role="group" aria-label="Nivel de la maqueta"><button data-h="todo" class="on">Completa</button><button data-h="pb">Planta baja</button><button data-h="pa">Planta alta</button></div>
+        <button class="bt" id="btnVistaInicial" title="Volver a ver toda la casa"><span aria-hidden="true">⟲</span><span class="txt">Restablecer vista</span></button>
+        <button class="bt" id="btnLimpiaMaq" title="Solo la maqueta, a toda la pantalla"><span aria-hidden="true">⤢</span><span class="txt">Pantalla completa</span></button>
+      </div>
+      <div class="grupos" role="group" aria-label="Más controles">
+        <button id="btnCorte" title="Corta la casa a lo largo o a lo ancho">✂ Corte</button><button data-grupo="filaMuebles">🛋 Mobiliario</button><button data-grupo="filaSol">☀ Luz solar</button><button id="btnVector" title="Ver la maqueta vectorizada, con los colores y la luz del recorrido">◆ Vectorización</button>
+      </div>
+      <div class="corte-maq" id="filaCorte">
+        <div class="seg" role="group" aria-label="Dirección del corte"><button id="ejeX" class="on">X · a lo largo</button><button id="ejeY">Y · a lo ancho</button></div>
+        <label id="filaL"><span>Mover</span><input type="range" id="corteL" aria-label="Mover el corte X" min="0" max="100" step="0.5" value="100"><button class="inv" id="invL" title="Ver el corte desde el otro lado" aria-label="Ver el corte desde el otro lado">⇄</button></label>
+        <label id="filaT" hidden><span>Mover</span><input type="range" id="corteT" aria-label="Mover el corte Y" min="0" max="100" step="0.5" value="100"><button class="inv" id="invT" title="Ver el corte desde el otro lado" aria-label="Ver el corte desde el otro lado">⇄</button></label>
+        <button class="quitar" id="quitarCorte">✕ Quitar corte</button>
+      </div>
+      <div class="sub" id="filaMuebles"><div class="fila"><span>Muebles</span><button data-mu="1" class="on">Con muebles</button><button data-mu="0">Sin muebles</button></div></div>
+      <div class="sub on" id="filaSol">
+        <div class="fila"><span>Hora</span><input type="range" id="hora" min="6" max="20" step="0.25" value="18"><b id="horaTxt">18:00</b></div>
+        <div class="fila"><span>Mes</span><input type="range" id="mes" min="0" max="11" step="1" value="11"><b id="mesTxt">Diciembre</b></div>
+      </div>
+      <div class="sub" id="filaVista" hidden><div class="fila"><span>Vista</span><button data-vi="maqueta" class="on">Maqueta</button><button data-vi="acabados">Acabados</button><button data-vi="lineas">Líneas</button></div></div>
+    </div>
+    <div class="cargando" id="maqCarga">Cargando la maqueta…</div>
+    <canvas id="lienzoMaq"></canvas>
+    <div class="herr-obs vl-ocultar" id="herrMaq">
+      <span class="grupo-t">Anotar</span>
+      <button data-hm="rayar">✏️ Dibujar</button><span class="colores-obs sec-rayar" id="coloresMaq"><button class="col on" data-c="#D7372B" style="--c:#D7372B" aria-label="Rojo"></button><button class="col" data-c="#1F6FD1" style="--c:#1F6FD1" aria-label="Azul"></button><button class="col" data-c="#E8B400" style="--c:#E8B400" aria-label="Amarillo"></button></span>
+      <button id="deshacerMaq" class="sec-obs" title="Deshacer" aria-label="Deshacer">↶</button><button id="borrarMaq" class="sec-obs">Borrar</button>
+      <span class="sep"></span><span class="grupo-t">Medir</span><button id="medirEnPlanta" title="Marca una línea en la planta: la maqueta se abre cortada ahí, con medidas">✂ Corte con medidas</button>
+      <span class="sep"></span><button id="guardarMaq" class="principal" title="Mandar una observación de esta vista de la maqueta a DEC Arquitectos">📝 Enviar nota</button>
+    </div>
+    <div id="avisoMaq" class="aviso-obs"></div>
+  </section>
+  <section class="vista" id="vRecorrido">
+    <div class="caja">
+      <h2>Recorre tu casa</h2>
+      <p class="ayuda">En la PC o el celular, camina por la casa. Con un visor Meta Quest, entra en realidad virtual a escala real.</p>
+      <a class="btn" href="recorrido/index.html" data-enlace="recorrido">Entrar al recorrido</a>
+    </div>
+  </section>
+  <section class="vista" id="vGaleria"><div id="rejilla"></div></section>
+</main>
+<div id="dlgObs"><div class="caja-obs"><h3>Observación</h3><small class="ayuda" id="lugarObs"></small><textarea id="comObs" placeholder="¿Qué quieres cambiar o recordar? Lo que rayaste va en la imagen."></textarea><input id="nomObs" placeholder="Tu nombre (opcional)" autocomplete="name" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--linea);background:var(--blanco)">
+  <div class="fila"><span id="estadoObs" class="ayuda"></span><span style="flex:1"></span><button id="cancelarObs" class="btn claro">Cancelar</button><button id="enviarObs" class="btn">Enviar</button></div></div></div>
+<div id="visor360"><div class="barra360"><button id="cerrar360">← Volver</button><b id="tit360"></b><span class="sep"></span><button id="ant360" aria-label="Anterior">‹</button><button id="sig360" aria-label="Siguiente">›</button></div></div>
+
+<script type="module">
+import { vistaLimpia, pantallaCompleta } from './vista_limpia.js?v=20261228a';
+let THREE = null;   // three.js se carga solo al abrir un 360 o la maqueta: la planta abre al instante
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const D = await (await fetch('datos.json', { cache: 'no-store' })).json();
+const UI = D.ui || {};
+if (D.proyecto) $('#nombreProy').textContent = D.proyecto;
+if (D.portada?.ceja) $('#cejaProy').textContent = D.portada.ceja;
+// enlaces del proyecto (datos.json → ui.enlaces): recorrido y planos
+{ const E = UI.enlaces || {};
+  document.querySelectorAll('[data-enlace=recorrido]').forEach((a) => { if (E.recorrido) a.href = E.recorrido; });
+  document.querySelectorAll('[data-enlace=planos]').forEach((a) => { if (E.planos) a.href = E.planos; else if (E.planos === null) a.remove(); });
+  if (E.recorrido_texto) $('#btnRecorridoVR').textContent = E.recorrido_texto;
+  if (E.planos_texto) $('#btnPlanos').textContent = E.planos_texto; }
+const P360 = D.puntos360 || [];
+const URL360 = (p) => '360/' + p.archivo;
+const MIN360 = (p) => p.en_proceso ? '' : (D.miniaturas_encuadre ? '360/encuadre/' + p.archivo.split('/').pop() : '360/' + (p.miniatura || 'miniaturas/' + p.archivo.split('/').pop()));
+
+// ------------------------------------------------------------------ navegación
+document.querySelectorAll('nav button[data-v]').forEach((b) => b.onclick = () => irA(b.dataset.v));
+function irA(v) {
+  document.querySelectorAll('nav button[data-v]').forEach((x) => x.classList.toggle('on', x.dataset.v === v));
+  document.querySelectorAll('.vista').forEach((x) => x.classList.toggle('on', x.id === v));
+  if (v === 'vMaqueta') iniciarMaqueta();
+  if (v === 'vPlanta') requestAnimationFrame(() => pintarCapa());
+  history.replaceState(null, '', '#' + v.slice(1).toLowerCase());
+}
+
+// ------------------------------------------------------------------ planta (interfaz 16 dic 2026)
+// Tres modos que nunca se enciman: «Espacios» (nombres sencillos), «Vistas 360°» (puntos + nombres) y «Medidas» (m², dimensiones,
+// letras a–e de los espacios chicos y cotas del PDF si existen). Nombres y puntos van en una capa en PÍXELES de pantalla
+// (#capaRotulos): al acercar o mover el plano conservan su tamaño y se reacomodan sin tocar nunca la posición de los puntos.
+const NIV = Object.keys(D.niveles);
+let nivel = NIV.includes('pb') ? 'pb' : NIV[0], zonaSel = null, sel360 = null;
+let MODO = ['espacios', 'vistas', 'medidas'].includes(UI.modo_planta_inicial) ? UI.modo_planta_inicial : 'espacios';
+const NOMBRE = (e) => e.nombre_cliente || e.nombre;
+const M2 = (e) => e.m2 ?? e.m2_archicad;
+$('#niveles').innerHTML = NIV.map((k) => `<button data-k="${k}">${esc(D.niveles[k].titulo)}</button>`).join('');
+$('#niveles').querySelectorAll('button').forEach((b) => b.onclick = () => pintarPlanta(b.dataset.k));
+document.querySelectorAll('#modos [data-modo]').forEach((b) => b.onclick = () => ponModo(b.dataset.modo));
+let MODO_NOCHE = false, MODO_NUM = true, LIMPIO = false;
+if (Object.values(D.niveles).some((n) => n.imagen_render_noche)) $('#menuMas').insertAdjacentHTML('beforeend', '<button class="bt" id="btnNoche">☾ Noche</button>');
+const dentro = (p, poli) => { let c = false; for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) { const [xi, yi] = poli[i], [xj, yj] = poli[j]; if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
+const centro = (poli) => { const xs = poli.map((p) => p[0]), ys = poli.map((p) => p[1]); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]; };
+const area = (poli) => { let s = 0; for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) s += (poli[j][0] + poli[i][0]) * (poli[j][1] - poli[i][1]); return Math.abs(s / 2); };
+// punto de anclaje dentro del polígono: el centro de su caja si cae dentro; si no, el punto interior más alejado de la orilla (rejilla)
+function ancla(poli) {
+  const [cx, cy, w, h] = centro(poli); if (dentro([cx, cy], poli)) return [cx, cy];
+  let mejor = null; const dBorde = (p) => { let m = Infinity; for (let i = 0, j = poli.length - 1; i < poli.length; j = i++) { const [ax, ay] = poli[j], [bx, by] = poli[i], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / L)); m = Math.min(m, Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy)); } return m; };
+  for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const p = [cx - w / 2 + w * i / 12, cy - h / 2 + h * j / 12]; if (!dentro(p, poli)) continue; const d = dBorde(p); if (!mejor || d > mejor[1]) mejor = [p, d]; }
+  return mejor ? mejor[0] : [cx, cy];
+}
+const esChico = (e) => { const [, , w, h] = centro(e.poli); return (h < 2.3 || w < 1.9) && h * w < 12; };
+let SOMBRA = '';   // '' = Medias (predeterminada) · '__suave' · '__orig'
+let SIN_MUEBLES = false;
+let ROT = [];
+let VLP = null, CONT_PLANTA = null;
+// «Ver planta completa» (P1 16 dic): la planta entra COMPLETA en el área libre (sin la barra de arriba ni la de herramientas), en cualquier pantalla
+function ajustarPlanta() {
+  const svg = $('#plano'); if (!CONT_PLANTA) return; const [cx, cy, cw, ch] = CONT_PLANTA, r = svg.getBoundingClientRect();
+  if (r.height <= 50 || r.width <= 50) { svg.setAttribute('viewBox', CONT_PLANTA.join(' '));
+    if (!window.__obsPlanoVisible) { window.__obsPlanoVisible = new ResizeObserver(() => { if (svg.getBoundingClientRect().height > 50) { window.__obsPlanoVisible.disconnect(); window.__obsPlanoVisible = null; ajustarPlanta(); } }); window.__obsPlanoVisible.observe(svg); }
+    return; }
+  let top = r.top + 8, bot = r.bottom - 8; const left = r.left + 8, right = r.right - 8;
+  const tb = document.querySelector('.barra-planta'); if (tb?.offsetParent) { const b = tb.getBoundingClientRect(); if (b.bottom > top && b.bottom < r.top + r.height * 0.45) top = b.bottom + 6; }
+  const vm = document.querySelector('#vPlanta.vl-activa .vl-abre'); if (vm) { const b = vm.getBoundingClientRect(); top = Math.max(top, b.bottom + 6); }
+  const hb = $('#herrPlanta'); if (hb?.offsetParent) { const b = hb.getBoundingClientRect(); if (b.top < bot && b.top > r.top + r.height * 0.55) bot = b.top - 6; }
+  const fw = Math.max(40, right - left), fh = Math.max(40, bot - top), k = Math.min(fw / cw, fh / ch);   // px por metro
+  const W = r.width / k, H = r.height / k, x = cx + cw / 2 - ((left + right) / 2 - r.left) / k, y = cy + ch / 2 - ((top + bot) / 2 - r.top) / k;
+  svg.setAttribute('viewBox', `${x.toFixed(3)} ${y.toFixed(3)} ${W.toFixed(3)} ${H.toFixed(3)}`);
+}
+function quitarAvisoPellizco() { document.querySelectorAll('.aviso-pellizco').forEach((a) => { a.classList.add('fuera'); setTimeout(() => a.remove(), 900); }); }   // vista limpia de la planta (se crea abajo)      // rótulos del nivel: { i, e, a:[ux,uy] (coordenadas del svg), chico, letra, sup }
+function ponModo(m, sinPintar) {
+  MODO = m; document.querySelectorAll('#modos [data-modo]').forEach((b) => b.classList.toggle('on', b.dataset.modo === m));
+  $('#plano').classList.toggle('con-cotas', m === 'medidas');
+  if (VLP?.activa()) { VLP.ponerCapa('nombres', true); VLP.ponerCapa('medidas', m === 'medidas'); VLP.ponerCapa('p360', m === 'vistas'); }
+  if (!sinPintar) { fichaNivel(); pintarCapa(); }
+}
+function pintarPlanta(k) {
+  nivel = k; zonaSel = null;
+  $('#niveles').querySelectorAll('button[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+  const N = D.niveles[k];
+  // Planta girada 90° (casa larga → pantalla horizontal): punto del modelo (x, y) → pantalla (y, x). Jardín a la derecha.
+  const T = (x, y) => [y, x];
+  const [X0, X1, Y0, Y1] = N.marco;
+  const svg = $('#plano');
+  const pp = P360.filter((p) => p.nivel === k); const vy1 = Math.max(Y1, ...pp.map((p) => p.y + 0.8)), vy0 = Math.min(Y0, ...pp.map((p) => p.y - 0.8));
+  const XB = Math.max(X1, ...(N.cotas?.textos || []).map((t) => t[0] + 0.35));
+  const abajo = innerWidth <= 600 ? 3.2 : 2.6;   // franja de abajo: norte y escala, por encima de la barra de herramientas
+  CONT_PLANTA = [vy0, X0 - 1.2, vy1 - vy0, XB - X0 + 1.2 + abajo];   // caja de la planta completa (con norte y escala)
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  ajustarPlanta();
+  if ((innerWidth <= 600 || matchMedia('(pointer: coarse)').matches) && !window.__avisoPellizco) { window.__avisoPellizco = 1; const a = document.createElement('div'); a.className = 'aviso-pellizco'; a.textContent = 'Pellizca para acercar · arrastra para moverte';
+    svg.parentElement.appendChild(a); setTimeout(quitarAvisoPellizco, 4000); }
+  const pts = (poli) => poli.map((p) => T(p[0], p[1]).join(',')).join(' ');
+  let h = `<defs><pattern id="rayas" width=".4" height=".4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".4" height=".4" fill="rgba(135,104,63,.05)"/><line x1="0" y1="0" x2="0" y2=".4" stroke="rgba(135,104,63,.35)" stroke-width=".04"/></pattern>
+    <pattern id="patDoble" width=".35" height=".35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".35" height=".35" fill="rgba(180,83,42,.07)"/><line x1="0" y1="0" x2="0" y2=".35" stroke="rgba(180,83,42,.5)" stroke-width=".05"/></pattern>
+    <pattern id="patVacio" width=".5" height=".5" patternUnits="userSpaceOnUse"><rect width=".5" height=".5" fill="rgba(79,127,149,.13)"/><circle cx=".25" cy=".25" r=".05" fill="rgba(79,127,149,.45)"/></pattern>
+    <pattern id="patAzotea" width=".3" height=".3" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width=".3" height=".3" fill="rgba(90,96,92,.10)"/><line x1="0" y1="0" x2="0" y2=".3" stroke="rgba(90,96,92,.45)" stroke-width=".035"/></pattern></defs>`;
+  let fondo = MODO_NOCHE && N.imagen_render_noche ? N.imagen_render_noche : N.imagen_render && !N._sinRender ? N.imagen_render : N.imagen;
+  if (SIN_MUEBLES) { const sm = MODO_NOCHE ? N.imagen_render_noche_sm : N.imagen_render_sm; if (sm && !N._sinRender) fondo = sm; }
+  if (fondo !== N.imagen && SOMBRA) fondo = fondo.replace('.jpg', SOMBRA + '.jpg');
+  N._fondo = fondo;
+  h += `<image id="fondoPlanta" href="${esc(fondo)}" x="${Y0}" y="${X0}" width="${Y1 - Y0}" height="${X1 - X0}" preserveAspectRatio="none"/>`;
+  // dobles alturas, vacíos, terrazas y azoteas (datos.json → niveles.<k>.superficies)
+  h += (N.superficies || []).map((s) => `<polygon class="sup-poli ${esc(s.tipo)}" points="${pts(s.poli)}"><title>${esc(s.nombre)}</title></polygon>`).join('');
+  h += N.espacios.map((e, i) => `<polygon class="zona${e.vacio ? ' vacio' : ''}" data-i="${i}" points="${pts(e.poli)}"><title>${esc(NOMBRE(e))}</title></polygon>`).join('');
+  if (N.cotas) {   // cotas del plano del anteproyecto (PDF), se ven en «Medidas»
+    h += '<g class="cotas">' + N.cotas.lineas.map((l) => `<line x1="${l[1]}" y1="${l[0]}" x2="${l[3]}" y2="${l[2]}"/>`).join('');
+    h += N.cotas.textos.map(([x, y, t, r]) => `<text x="${y}" y="${x}" dy=".11" transform="rotate(${r || 0} ${y} ${x})">${t}</text>`).join('') + '</g>';
+  }
+  // norte y escala gráfica, discretos (abajo a la izquierda)
+  const nx = Y0 + 1.5, ny = XB + 1.0, g = N.giro_norte ?? 0;
+  h += `<g class="norte" transform="translate(${nx} ${ny}) rotate(${g})"><circle r=".75" fill="rgba(248,247,243,.9)" stroke="#1B1F1D" stroke-width=".04"/><path d="M0,-.6 L.26,.35 L0,.18 L-.26,.35 Z" fill="#1B1F1D"/><text y="-.82" font-size=".42" text-anchor="middle" font-weight="700" fill="#1B1F1D" transform="rotate(${-g} 0 -.95)">N</text></g>`;
+  const ex = Y0 + 3.1, ey = XB + 1.25;
+  h += `<g class="escala" font-size=".4" fill="#1B1F1D" style="font-family:Manrope,system-ui"><rect x="${ex}" y="${ey}" width="2.5" height=".14" fill="#1B1F1D"/><rect x="${ex + 2.5}" y="${ey}" width="2.5" height=".14" fill="#fff" stroke="#1B1F1D" stroke-width=".03"/><text x="${ex}" y="${ey - 0.18}">0</text><text x="${ex + 2.5}" y="${ey - 0.18}" text-anchor="middle">2.5</text><text x="${ex + 5}" y="${ey - 0.18}" text-anchor="middle">5 m</text></g>`;
+  svg.innerHTML = h;
+  // rótulos del nivel (en coordenadas del svg; la capa de pantalla los acomoda)
+  ROT = []; let nL = 0, nN = 0; const LETRAS = 'abcdefghijklmnopqrstuvwxyz';
+  N.espacios.forEach((e, i) => { if (e.vacio || e.rotulo === false) return; const [ax, ay] = e.ancla || ancla(e.poli), chico = esChico(e);
+    ROT.push({ i, e, a: T(ax, ay), poli: e.poli.map((p) => T(p[0], p[1])), chico, letra: chico ? LETRAS[nL++] : null, num: e.num_libro || ++nN, area: area(e.poli) }); });
+  (N.superficies || []).forEach((s) => { const [ax, ay] = ancla(s.poli); ROT.push({ sup: s, a: T(ax, ay), poli: s.poli.map((p) => T(p[0], p[1])), area: area(s.poli) }); });
+  svg.classList.toggle('noche', fondo === N.imagen_render_noche); $('#vPlanta').classList.toggle('noche', fondo === N.imagen_render_noche);
+  const fi = svg.querySelector('#fondoPlanta'); if (fi && N.imagen_render) fi.addEventListener('error', () => { N._sinRender = true; fi.setAttribute('href', N.imagen); N._fondo = N.imagen; });
+  svg.querySelectorAll('.zona').forEach((z) => z.onclick = () => elegirZona(+z.dataset.i));
+  ponModo(MODO, true); fichaNivel(); pintarCapa();
+  try { pintarObs(); } catch { /* aún no se inicializa el modo Observaciones */ }
+}
+
+// ---------- capa de rótulos y puntos 360 en píxeles de pantalla
+const CAPA = $('#capaRotulos'), LIENZO = $('#vPlanta .lienzo');
+const medidor = document.createElement('canvas').getContext('2d');
+const anchoTxt = (t, px, peso = 700) => { medidor.font = `${peso} ${px}px Manrope, system-ui, sans-serif`; return medidor.measureText(t).width; };
+function capasVisibles() {
+  if (LIMPIO) return { nombres: false, medidas: false, p360: false };
+  if (VLP?.activa()) return { nombres: VLP.capa('nombres'), medidas: VLP.capa('medidas'), p360: VLP.capa('p360'), tramas: VLP.capa('tramas') !== false };
+  return { nombres: true, medidas: MODO === 'medidas', p360: MODO === 'vistas' };
+}
+let pidioCapa = false;
+function pintarCapa() { if (pidioCapa) return; pidioCapa = true; requestAnimationFrame(() => { pidioCapa = false; dibujaCapa(); }); }
+function dibujaCapa() {
+  const svg = $('#plano'); if (!svg.isConnected || !$('#vPlanta').classList.contains('on')) return;
+  const rl = LIENZO.getBoundingClientRect(), ctm = svg.getScreenCTM(); if (!ctm || rl.width < 10) return;
+  const W = rl.width, H = rl.height; CAPA.setAttribute('width', W); CAPA.setAttribute('height', H); CAPA.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  CAPA.style.width = W + 'px'; CAPA.style.height = H + 'px';
+  const P = (ux, uy) => [ctm.a * ux + ctm.c * uy + ctm.e - rl.left, ctm.b * ux + ctm.d * uy + ctm.f - rl.top];
+  const cv = capasVisibles(), cel = innerWidth <= 600;
+  const R = Math.round((UI.punto360_px || 16) * (cel ? 1.06 : 1)), RT = Math.max(22, UI.punto360_toque_px || 22);
+  // Escala chica (celular con la planta completa): rótulos de 11–12 px en píldora ligera, solo los que caben sin chocar,
+  // por prioridad de área; los demás aparecen al acercar. Tope: ~40 % del área de la planta cubierta por rótulos.
+  const kpx = Math.hypot(ctm.a, ctm.b), compacta = kpx < (UI.rotulo_escala_chica_px_m || 16);
+  CAPA.classList.toggle('compacta', compacta);
+  const FS = compacta ? 14 : (UI.rotulo_px || 15) - (cel ? 1 : 0);
+  const areaPlanta = ROT.filter((r) => !r.sup).reduce((s, r) => s + r.area, 0) * kpx * kpx; let areaRot = 0;
+  // zonas que no se tapan: barra de modos (arriba), herramientas y leyenda (abajo)
+  const prohibidas = [];
+  for (const sel of ['.barra-planta .seg', '.barra-planta .der', '.barra-planta .mas', '#herrPlanta', '#leyendaPlano', '#btnCompleta']) document.querySelectorAll(sel).forEach((el) => { if (!el.offsetParent) return; const b = el.getBoundingClientRect(); if (b.width) prohibidas.push([b.left - rl.left - 4, b.top - rl.top - 4, b.right - rl.left + 4, b.bottom - rl.top + 4]); });
+  const ocupado = [];   // cajas ya puestas [x0, y0, x1, y1]
+  const choca = (b, lista) => lista.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const solape = (b) => ocupado.concat(prohibidas).reduce((s, o) => s + Math.max(0, Math.min(b[2], o[2]) - Math.max(b[0], o[0])) * Math.max(0, Math.min(b[3], o[3]) - Math.max(b[1], o[1])), 0);
+  let h = '';
+  // 1) puntos 360: posición real, nunca se mueven
+  const pts = cv.p360 ? P360.filter((p) => p.nivel === nivel).map((p) => { const [x, y] = P(p.y, p.x); return { p, x, y }; }) : [];
+  for (const { x, y } of pts) ocupado.push([x - R - 3, y - R - 3, x + R + 3, y + R + 3]);
+  // 18 dic (Arquitecto DEC): las letras y nombres no tapan las cotas. Los números de cota cuentan como ocupados (con 4 px de aire).
+  if (svg.classList.contains('con-cotas')) svg.querySelectorAll('.cotas text').forEach((t) => { const q = t.getBoundingClientRect(); if (q.width) ocupado.push([q.left - rl.left - 4, q.top - rl.top - 4, q.right - rl.left + 4, q.bottom - rl.top + 4]); });
+  if (svg.classList.contains('con-cotas')) svg.querySelectorAll('.cotas line').forEach((l) => { const q = l.getBoundingClientRect(); if (q.width + q.height) ocupado.push([q.left - rl.left - 3, q.top - rl.top - 3, q.right - rl.left + 3, q.bottom - rl.top + 3]); });   // y sus líneas (son rectas horizontales o verticales)
+  // 2) rótulos: primero los espacios chicos (tienen menos lugar), luego los grandes; superficies al final
+  const lista = ROT.filter((r) => r.sup ? cv.nombres && cv.tramas !== false : cv.nombres || cv.medidas).slice().sort((a, b) => (!!a.sup - !!b.sup) || (compacta ? b.area - a.area : a.area - b.area));
+  const marcas = [];
+  for (const r of lista) {
+    const [ax, ay] = P(...r.a), poliP = r.poli.map((q) => P(...q));
+    const dentroP = (x, y) => dentro([x, y], poliP);
+    let lineas, fs = FS, alto, ancho, letra = false;
+    if (r.sup) { fs = compacta ? 13 : FS - 1; lineas = [{ t: r.sup.nombre + (r.sup.aproximado ? ' *' : ''), px: fs, peso: 700 }]; }
+    else if (MODO_NUM) { letra = true; }
+    else if (cv.medidas && r.chico) { letra = true; }
+    else {
+      const nom = NOMBRE(r.e), big = r.area >= 15, px = compacta ? (r.chico ? 13 : 14) : r.chico ? FS - 1 : big ? FS + 1 : FS;
+      lineas = [];
+      // si el nombre no cabe a lo ancho del espacio, va en dos renglones
+      const xsP = poliP.map((q) => q[0]), anchoEsp = Math.max(...xsP) - Math.min(...xsP);
+      if (anchoTxt(nom, px) + 16 > anchoEsp && nom.includes(' ')) { const pal = nom.split(' '); let mejor = null;
+        for (let c = 1; c < pal.length; c++) { const a = pal.slice(0, c).join(' '), b = pal.slice(c).join(' '), m = Math.max(anchoTxt(a, px), anchoTxt(b, px)); if (!mejor || m < mejor[0]) mejor = [m, a, b]; }
+        lineas.push({ t: mejor[1], px, peso: 700 }, { t: mejor[2], px, peso: 700 }); }
+      else lineas.push({ t: nom, px, peso: 700 });
+      // 16 dic (David): con cotas del PDF, al entrar a Medidas ya no se ponen m² sobre la planta
+      if (cv.medidas && !D.niveles[nivel]?.cotas) { const m2 = M2(r.e); if (m2) lineas.push({ t: `≈ ${Math.round(m2)} m²`, px: px - 1, peso: 700, cls: 'm' });
+        const [, , w, hh] = centro(r.e.poli); if (r.e.verificada && r.e.poli.length <= 6 && Math.min(w, hh) > 1.5) lineas.push({ t: `${hh.toFixed(1)} × ${w.toFixed(1)} m`, px: px - 2, peso: 600, cls: 'dm' }); }
+    }
+    if (letra) { const rr = Math.round(FS * 0.85); ancho = alto = rr * 2; }
+    else { ancho = Math.max(...lineas.map((l) => anchoTxt(l.t, l.px, l.peso))) + 14; alto = lineas.reduce((s, l) => s + l.px * 1.22, 0) + 8; }
+    // busca el lugar libre más cercano al ancla, preferentemente dentro de su espacio
+    let mejor = null;
+    const prueba = (dx, dy) => { const cx = ax + dx, cy = ay + dy, b = [cx - ancho / 2, cy - alto / 2, cx + ancho / 2, cy + alto / 2];
+      if (b[0] < 2 || b[1] < 2 || b[2] > W - 2 || b[3] > H - 2) return;
+      const d = Math.hypot(dx, dy), adentro = dentroP(b[0] + 3, b[1] + 3) && dentroP(b[2] - 3, b[1] + 3) && dentroP(b[0] + 3, b[3] - 3) && dentroP(b[2] - 3, b[3] - 3);
+      const libre = !choca(b, ocupado) && !choca(b, prohibidas), costo = d + (adentro ? 0 : r.sup ? 60 : 34) + (libre ? 0 : 10000 + solape(b));
+      if (!mejor || costo < mejor.costo) mejor = { b, cx, cy, d, costo, libre }; };
+    prueba(0, 0);
+    if (!mejor || !mejor.libre || mejor.costo > 0) for (const d of [8, 14, 22, 32, 44, 58, 76, 98, 124, 156]) { for (let k = 0; k < 16; k++) { const t = k * Math.PI / 8; prueba(d * Math.cos(t), d * Math.sin(t) * 0.8); } if (mejor?.libre && mejor.costo < d) break; }
+    if (!mejor) continue;
+    if (compacta) { const a = (mejor.b[2] - mejor.b[0]) * (mejor.b[3] - mejor.b[1]);   // solo si cabe libre y cerca de su espacio, y sin pasar el tope de 40 %
+      if (!mejor.libre || mejor.d > 24 || areaRot + a > 0.4 * areaPlanta) continue; areaRot += a; }
+    ocupado.push(mejor.b);
+    marcas.push({ r, mejor, lineas, letra, ancho, alto, ax, ay, guia: mejor.d > Math.max(ancho, alto) * 0.6 || (!dentroP(mejor.cx, mejor.cy) && !r.sup) });
+  }
+  // guías primero (debajo), luego los rótulos
+  for (const m of marcas) if (m.guia) { const b = m.mejor.b, gx = Math.max(b[0], Math.min(m.ax, b[2])), gy = Math.max(b[1], Math.min(m.ay, b[3]));
+    h += `<line class="guia" x1="${m.ax.toFixed(1)}" y1="${m.ay.toFixed(1)}" x2="${gx.toFixed(1)}" y2="${gy.toFixed(1)}"/><circle class="guia-punto" cx="${m.ax.toFixed(1)}" cy="${m.ay.toFixed(1)}" r="3"/>`; }
+  for (const m of marcas) { const { r, mejor: { cx, cy }, lineas } = m, on = !r.sup && zonaSel === r.i;
+    if (m.letra) { const rr = m.ancho / 2, t = MODO_NUM || !cv.medidas ? r.num : r.letra, cls = MODO_NUM || !cv.medidas ? 'num-m' : 'letra-m';
+      h += `<g class="${cls} clic${on ? ' on' : ''}" data-i="${r.i}"><title>${esc(NOMBRE(r.e))}</title><circle cx="${cx}" cy="${cy}" r="${rr}"/><text x="${cx}" y="${cy + FS * 0.36}" font-size="${FS}">${t}</text></g>`; continue; }
+    const x0 = cx - m.ancho / 2, y0 = cy - m.alto / 2; let yy = y0 + 4;
+    h += `<g class="rt${r.sup ? ' sup' : ' clic'}${on ? ' on' : ''}"${r.sup ? '' : ` data-i="${r.i}"`}><rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${m.ancho.toFixed(1)}" height="${m.alto.toFixed(1)}" rx="7"/><text text-anchor="middle">`
+      + lineas.map((l) => { yy += l.px * 1.22; return `<tspan x="${cx.toFixed(1)}" y="${(yy - l.px * 0.3).toFixed(1)}" font-size="${l.px}" font-weight="${l.peso}"${l.cls ? ` class="${l.cls}"` : ''}>${esc(l.t)}</tspan>`; }).join('') + '</text></g>'; }
+  // puntos 360 encima de todo (diámetro ≈ 30 % menor que antes; área de toque invisible ≥ 44 px)
+  for (const { p, x, y } of pts) { const on = String(sel360) === String(p.n);
+    h += `<g class="p360 clic${p.en_proceso ? ' proceso' : ''}${on ? ' on' : ''}" data-n="${p.n}" tabindex="0" role="button" aria-label="Vista 360 ${p.n}: ${esc(p.titulo)}"><title>${p.n}. ${esc(p.titulo)}</title>`
+      + `<circle class="toque" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${RT}"/>${on ? `<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R + 6}"/>` : ''}<circle class="vis" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R}"/>`
+      + `<text x="${x.toFixed(1)}" y="${(y + R * 0.36).toFixed(1)}" font-size="${Math.round(R * 0.95)}">${p.n}</text></g>`; }
+  CAPA.innerHTML = h;
+  window.__rotulos = { compacta, px_por_m: +kpx.toFixed(1), puestos: marcas.length, de: lista.length, cobertura: areaPlanta ? +(marcas.reduce((s, m) => s + (m.mejor.b[2] - m.mejor.b[0]) * (m.mejor.b[3] - m.mejor.b[1]), 0) / areaPlanta).toFixed(2) : 0 };
+  CAPA.querySelectorAll('[data-i]').forEach((g) => g.onclick = () => elegirZona(+g.dataset.i));
+  CAPA.querySelectorAll('.p360').forEach((g) => { g.onclick = () => { elegir360(g.dataset.n); abrir360(g.dataset.n); };
+    g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onclick(); } };
+    g.onpointerenter = () => resaltaLista(g.dataset.n, true); g.onpointerleave = () => resaltaLista(g.dataset.n, false); });
+  pintarLeyenda(cv);
+}
+let LEY_PLEGADA = null;   // leyenda plegable (P2 16 dic)
+const NOTA_MEDIDAS = UI.nota_medidas || 'Superficies aproximadas. Consulte los planos para conocer las dimensiones del proyecto.';
+function pintarLeyenda(cv) {
+  const N = D.niveles[nivel], E = UI.superficies_estilo || {};
+  let h = '';
+  if (cv.medidas && !MODO_NUM) h += ROT.filter((r) => r.chico && !r.sup).map((r) => `<span><b>${r.letra}</b>${esc(NOMBRE(r.e))}${M2(r.e) ? ` · ${Math.round(M2(r.e))} m²` : ''}</span>`).join('');
+  if (cv.nombres && N.superficies?.length) { const tipos = [...new Set(N.superficies.map((s) => s.tipo))];
+    h += tipos.map((t) => `<span><i class="${esc(t)}"></i>${esc(E[t] || t)}</span>`).join('') + (N.superficies.some((s) => s.aproximado) ? `<span class="aprox">* ${esc(UI.texto_aproximado || 'Límite representado de forma aproximada')}</span>` : ''); }
+  const nota = cv.medidas ? `<span class="aprox nota-medidas">${esc(NOTA_MEDIDAS)}</span>` : '';
+  if (LEY_PLEGADA === null) LEY_PLEGADA = innerWidth <= 1100;
+  $('#leyendaPlano').innerHTML = h ? `<button class="ley-t" type="button" aria-expanded="${!LEY_PLEGADA}">${LEY_PLEGADA ? '▸' : '▾'} Leyenda</button>${LEY_PLEGADA ? '' : h}${nota}` : nota;
+  const bt = $('#leyendaPlano .ley-t'); if (bt) bt.onclick = () => { LEY_PLEGADA = !LEY_PLEGADA; pintarLeyenda(cv); pintarCapa(); };
+}
+new MutationObserver(() => pintarCapa()).observe($('#plano'), { attributes: true, attributeFilter: ['viewBox'] });
+new ResizeObserver(() => pintarCapa()).observe(LIENZO);
+document.fonts?.ready.then(() => pintarCapa());
+
+// ---------- lista lateral sincronizada con la planta
+function cabFicha(t, sub) { return `<div class="cab"><h2>${esc(t)}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`; }
+function fichaNivel() {
+  const N = D.niveles[nivel], pts = P360.filter((p) => p.nivel === nivel);
+  let cuerpo = '';
+  if (MODO === 'vistas') {
+    cuerpo = `<div class="lista">${pts.map((p) => `<button data-n="${p.n}" class="${String(sel360) === String(p.n) ? 'on' : ''}">${p.en_proceso ? '<span class="en-proceso">360 en proceso</span>' : `<img src="${MIN360(p)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`}<span><span class="n360">${p.n}</span> ${esc(p.titulo)}</span><span></span></button>`).join('')}</div>`;
+  } else {
+    const esp = ROT.filter((r) => !r.sup);
+    cuerpo = `<div class="lista">${esp.map((r) => `<button data-i="${r.i}" class="${zonaSel === r.i ? 'on' : ''}">${MODO_NUM ? `<span class="n360" style="background:var(--tc)">${r.num}</span>` : MODO === 'medidas' && r.chico ? `<span class="let">${r.letra}</span>` : '<span></span>'}<span>${esc(NOMBRE(r.e))}${MODO === 'medidas' ? (() => { const [, , w, hh] = centro(r.e.poli); return r.e.verificada && r.e.poli.length <= 6 && Math.min(w, hh) > 1.5 ? `<br><span class="ayuda">${hh.toFixed(1)} × ${w.toFixed(1)} m</span>` : ''; })() : ''}</span><small>${M2(r.e) ? `≈ ${Math.round(M2(r.e))} m²` : ''}</small></button>`).join('')}`
+      + (N.superficies?.length ? `<h3>Alturas y exteriores</h3>` + N.superficies.map((s) => `<button disabled style="cursor:default"><span class="sw" style="background:${{ doble_altura: 'repeating-linear-gradient(45deg,rgba(180,83,42,.5) 0 2px,rgba(180,83,42,.1) 2px 6px)', vacio: 'rgba(79,127,149,.25)', azotea: 'repeating-linear-gradient(-45deg,rgba(90,96,92,.45) 0 1.5px,rgba(90,96,92,.1) 1.5px 5px)', terraza: 'rgba(121,140,84,.3)' }[s.tipo] || '#ddd'}"></span><span>${esc(s.nombre)}${s.aproximado ? ' *' : ''}</span><small></small></button>`).join('') : '') + '</div>';
+  }
+  const sub = MODO === 'vistas' ? `${pts.length} vistas 360°. Toca un número en la planta o en la lista.` : MODO === 'medidas' ? `${esc(NOTA_MEDIDAS)} Usa «📏 Medir» para medir lo que quieras.` : 'Toca un espacio para ver sus vistas 360°.';
+  $('#ficha').innerHTML = cabFicha(N.titulo, sub) + `<div class="cuerpo">${cuerpo}</div>`;
+  $('#ficha').querySelectorAll('button[data-n]').forEach((b) => { b.onclick = () => { elegir360(b.dataset.n); abrir360(b.dataset.n); };
+    b.onpointerenter = () => resalta360(b.dataset.n, true); b.onpointerleave = () => resalta360(b.dataset.n, false); b.onfocus = () => resalta360(b.dataset.n, true); b.onblur = () => resalta360(b.dataset.n, false); });
+  $('#ficha').querySelectorAll('button[data-i]').forEach((b) => b.onclick = () => elegirZona(+b.dataset.i, true));
+}
+function resalta360(n, on) { CAPA.querySelector(`.p360[data-n="${n}"]`)?.classList.toggle('hover', on); }
+function resaltaLista(n, on) { $('#ficha').querySelector(`button[data-n="${n}"]`)?.classList.toggle('hover', on); }
+function elegir360(n) {   // punto ↔ lista: el elegido queda marcado en los dos lados (también al volver del 360)
+  sel360 = n; $('#ficha').querySelectorAll('button[data-n]').forEach((b) => b.classList.toggle('on', b.dataset.n === String(n)));
+  const b = $('#ficha').querySelector(`button[data-n="${n}"]`); b?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  pintarCapa();
+}
+function elegirZona(i, desdeLista) {
+  const N = D.niveles[nivel], e = N.espacios[i];
+  zonaSel = i; document.querySelectorAll('#plano .zona').forEach((z) => z.classList.toggle('on', +z.dataset.i === i));
+  pintarCapa();
+  const pts = P360.filter((p) => p.nivel === nivel && dentro([p.x, p.y], e.poli));
+  const [, , w, hh] = centro(e.poli);
+  $('#ficha').innerHTML = cabFicha(NOMBRE(e), M2(e) ? `<span class="m2">≈ ${Math.round(M2(e))} m²</span> <span class="ayuda">(aproximado${e.verificada && e.poli.length <= 6 ? ` · ${hh.toFixed(1)} × ${w.toFixed(1)} m` : ''})</span>` : '')
+    + `<div class="cuerpo">${pts.length ? `<div class="lista">${pts.map((p) => `<button data-n="${p.n}">${p.en_proceso ? '<span class="en-proceso">360 en proceso</span>' : `<img src="${MIN360(p)}" alt="" loading="lazy">`}<span><span class="n360">${p.n}</span> ${esc(p.titulo)}</span><span></span></button>`).join('')}</div>` : '<p class="ayuda">Este espacio no tiene vista 360°; recórrelo en el recorrido.</p>'}
+    <div style="margin-top:12px"><a class="btn" href="${esc(UI.enlaces?.recorrido || 'recorrido/index.html')}">Recorrer la casa</a><button class="btn claro" id="volverNivel">← Toda la planta</button></div></div>`;
+  $('#ficha').querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { elegir360(b.dataset.n); abrir360(b.dataset.n); });
+  $('#volverNivel').onclick = () => { zonaSel = null; document.querySelectorAll('#plano .zona').forEach((z) => z.classList.remove('on')); fichaNivel(); pintarCapa(); };
+  if (desdeLista) $('#vPlanta').classList.remove('sin-lista');
+}
+// Zoom y arrastre del plano (rueda, pellizco, arrastre). La rueda funciona también sobre nombres y puntos.
+(() => {
+  const svg = $('#plano'); let arr = null; const toques = new Map();
+  const leer = () => svg.getAttribute('viewBox').split(' ').map(Number);
+  const zoom = (k, cx, cy) => { const [x, y, w, h] = leer(); const r = svg.getBoundingClientRect(); const s = Math.max(w / r.width, h / r.height);
+    const px = x + (cx - r.left) * s - (r.width * s - w) / 2, py = y + (cy - r.top) * s - (r.height * s - h) / 2;
+    svg.setAttribute('viewBox', `${px - (px - x) * k} ${py - (py - y) * k} ${w * k} ${h * k}`); };
+  LIENZO.addEventListener('wheel', (e) => { if (!e.target.closest('#plano, #capaRotulos')) return; e.preventDefault(); zoom(e.deltaY > 0 ? 1.12 : 1 / 1.12, e.clientX, e.clientY); }, { passive: false });
+  svg.addEventListener('pointerdown', (e) => { if (window.__obsActivo?.()) return; toques.set(e.pointerId, [e.clientX, e.clientY]); arr = { x: e.clientX, y: e.clientY, vb: leer(), mov: false }; });
+  svg.addEventListener('pointermove', (e) => {
+    if (!toques.has(e.pointerId)) return;
+    const ant = toques.get(e.pointerId); toques.set(e.pointerId, [e.clientX, e.clientY]);
+    if (toques.size === 2) { const [a, b] = [...toques.values()]; const [pa] = [...toques.entries()].filter(([k]) => k !== e.pointerId).map(([, v]) => v);
+      const d1 = Math.hypot(ant[0] - pa[0], ant[1] - pa[1]), d2 = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d1 > 0) zoom(d1 / d2, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); arr = null; return; }
+    if (!arr) return; const dx = e.clientX - arr.x, dy = e.clientY - arr.y; if (Math.hypot(dx, dy) > 4) arr.mov = true;
+    if (!arr.mov) return; const [x, y, w, h] = arr.vb; const r = svg.getBoundingClientRect(); const s = Math.max(w / r.width, h / r.height);
+    svg.setAttribute('viewBox', `${x - dx * s} ${y - dy * s} ${w} ${h}`);
+  });
+  const fin = (e) => { toques.delete(e.pointerId); if (arr?.mov) { const bloquear = (ev) => { ev.stopPropagation(); svg.removeEventListener('click', bloquear, true); }; svg.addEventListener('click', bloquear, true); } arr = null; };
+  svg.addEventListener('pointerup', fin); svg.addEventListener('pointercancel', fin);
+  svg.addEventListener('dblclick', () => ajustarPlanta());
+  LIENZO.addEventListener('pointerdown', quitarAvisoPellizco, { capture: true }); LIENZO.addEventListener('wheel', quitarAvisoPellizco, { capture: true, passive: true });
+})();
+$('#btnCompleta').onclick = () => ajustarPlanta();
+// al girar el celular o la tableta: planta completa otra vez y maqueta reencuadrada (abrir/cerrar la vista limpia NO reencuadra: conserva zoom y posición)
+{ let apaisado = innerWidth > innerHeight, t = 0;
+  addEventListener('resize', () => { const o = innerWidth > innerHeight; if (o === apaisado) return; apaisado = o; clearTimeout(t);
+    t = setTimeout(() => { ajustarPlanta(); maqueta?.reencuadrar?.(); }, 150); }); }
+// lista plegable: abierta en escritorio, cerrada en tableta y celular
+const ponLista = (on) => { $('#vPlanta').classList.toggle('sin-lista', !on); $('#verLista').classList.toggle('on', on); $('#verLista').setAttribute('aria-expanded', on); };
+$('#verLista').onclick = () => ponLista($('#vPlanta').classList.contains('sin-lista'));
+ponLista(innerWidth > 1100);
+if (Object.values(D.niveles).some((n) => n.imagen_render_sm)) $('#plMuebles').hidden = false;
+document.querySelectorAll('#plMuebles button').forEach((b) => b.onclick = () => { SIN_MUEBLES = b.dataset.mu === '0'; document.querySelectorAll('#plMuebles button').forEach((x) => x.classList.toggle('on', x === b)); pintarPlanta(nivel); });
+document.querySelectorAll('#sombras button').forEach((b) => b.onclick = () => { SOMBRA = b.dataset.s; document.querySelectorAll('#sombras button').forEach((x) => x.classList.toggle('on', x === b)); pintarPlanta(nivel); });
+$('#btnLimpio').onclick = () => { LIMPIO = !LIMPIO; $('#btnLimpio').classList.toggle('on', LIMPIO); avisoObs(LIMPIO ? 'Solo el plano. Toca otra vez «Solo el plano» para ver los nombres' : ''); setTimeout(() => avisoObs(''), 2500); pintarCapa(); };
+$('#btnNum').onclick = () => { MODO_NUM = !MODO_NUM; $('#btnNum').classList.toggle('on', MODO_NUM); if (MODO_NUM) ponLista(true); fichaNivel(); pintarCapa(); };
+if ($('#btnNoche')) $('#btnNoche').onclick = () => { MODO_NOCHE = !MODO_NOCHE; $('#btnNoche').textContent = MODO_NOCHE ? '☀ Día' : '☾ Noche'; pintarPlanta(nivel); };
+document.addEventListener('click', (e) => { const m = $('#masPlanta'); if (m.open && !m.contains(e.target)) m.open = false; });
+// ---------- vista limpia de la planta (componente vista_limpia.js; se apaga con datos.json → ui.vista_limpia.plantas: false)
+const VLC = UI.vista_limpia || {};
+VLP = VLC.plantas === false ? null : vistaLimpia({ vista: $('#vPlanta'), boton: $('#btnLimpiaPl'), pantallaCompleta: VLC.pantalla_completa !== false,
+  capas: [{ id: 'nombres', texto: 'Nombres', on: true }, { id: 'medidas', texto: 'Medidas', on: false }, { id: 'p360', texto: 'Puntos 360°', on: false }].concat(Object.values(D.niveles).some((n) => n.superficies?.length) ? [{ id: 'tramas', texto: 'Dobles alturas, vacíos y azoteas', on: true }] : []),
+  acciones: [{ texto: 'Ver planta completa', fn: () => ajustarPlanta() }],
+  alCambiarCapa: () => { $('#plano').classList.toggle('sin-tramas', VLP?.capa('tramas') === false); pintarCapa(); },
+  alCambiar: (on) => { $('#plano').classList.toggle('sin-tramas', on && VLP.capa('tramas') === false); if (on) { VLP.ponerCapa('nombres', !LIMPIO); VLP.ponerCapa('medidas', MODO === 'medidas'); VLP.ponerCapa('p360', MODO === 'vistas'); } pintarCapa(); } });
+if (!VLP) $('#btnLimpiaPl').hidden = true;
+pintarPlanta(nivel);
+// ------------------------------------------------------------------ modo Observaciones en la planta (rayar, medir, voz)
+// David, 18 nov: en la presentación raya y mide en vivo en la tablet; cada observación se guardaba en un receptor con trazos y medidas en coordenadas del modelo, comentario, nota de voz e imagen.
+const API_OBS = '';   // esta liga no guarda observaciones en servidor
+// 7 dic 2026 (David: «que se puedan hacer observaciones en las plantas y en la maqueta 3D»). Sin servidor, igual que «Dejar nota»
+// del recorrido: en celular/tablet se abre «Compartir» con la imagen (correo o WhatsApp); en computadora se descarga la imagen
+// y se abre el correo a DEC con el texto armado. datos.json → "notas": {"correo", "asunto"}.
+window.__subir = async (cuerpo, que) => {
+  const N = D.notas || {}, d = cuerpo.datos || {};
+  const nom = ($('#nomObs')?.value || '').trim(); try { localStorage.setItem('dec_notas_nombre', nom); } catch {}
+  const lugar = d.vista === 'maqueta' ? 'Maqueta Viva' : 'Planta · ' + (D.niveles[d.nivel]?.titulo || d.nivel || '');
+  const asunto = `${N.asunto || 'Notas ' + (D.proyecto || '')} · ${lugar}`;
+  const texto = `${D.proyecto || ''} · ${lugar}\n${d.comentario || '(sin comentario: ver la imagen)'}` + (d.medidas?.length ? `\nMedidas: ${d.medidas.map((m) => m.d.toFixed(2) + ' m').join(', ')}` : '') + (nom ? `\n— ${nom}` : '');
+  const nombreImg = `observacion_${(D.proyecto_id || 'proyecto').toLowerCase()}_${d.vista}_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.jpg`;
+  let archivo = null;
+  if (cuerpo.imagen_png_b64) {   // JPG de máx. 2400 px: la planta en PNG pesaba ~7 MB, demasiado para correo/WhatsApp
+    const im = new Image(); im.src = 'data:image/png;base64,' + cuerpo.imagen_png_b64; await im.decode();
+    const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas');
+    cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+    const blob = await new Promise((ok) => cv.toBlob(ok, 'image/jpeg', 0.85));
+    archivo = new File([blob], nombreImg, { type: 'image/jpeg' });
+  }
+  const tactil = matchMedia('(pointer: coarse)').matches;
+  const av = (t) => setTimeout(() => (d.vista === 'maqueta' ? avisoMaq : avisoObs)(t), t ? 120 : 0);   // después de que la vista limpie sus trazos
+  // 8 dic 2026 (David: «hazlo el receptor de notas»): si datos.json trae notas.webhook, la nota con imagen va directo al
+  // receptor de n8n (guarda en la bandeja «Por revisar de David» y le avisa). Si falla, sigue el camino de compartir/correo.
+  if (N.webhook && archivo) {
+    try {
+      const b64 = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = mal; r.readAsDataURL(archivo); });
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
+      const r = await fetch(N.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+        body: JSON.stringify({ clave: N.clave || '', proyecto: D.proyecto_id || D.proyecto || '', lugar, vista: d.vista === 'maqueta' ? 'Maqueta Viva' : lugar,
+          nivel: String(d.nivel || ''), comentario: d.comentario || '(sin comentario: ver la imagen)', nombre: nom,
+          medidas: d.medidas?.length ? d.medidas.map((m) => m.d.toFixed(2) + ' m').join(', ') : '', imagen_jpg_b64: b64 }) });
+      clearTimeout(t);
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { av('Listo: tu nota llegó a DEC'); setTimeout(() => av(''), 4000); return true; }
+      console.warn('[notas] el receptor no la tomó, voy por compartir/correo', r.status, j);
+    } catch (e) { console.warn('[notas] receptor sin conexión, voy por compartir/correo', e); }
+  }
+  if (tactil && archivo && navigator.canShare?.({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: asunto, text: `Para ${N.correo || 'DEC Arquitectos'}\n${texto}` }); av('Listo: enviada'); setTimeout(() => av(''), 3000); return true; }
+    catch (e) { if (e?.name === 'AbortError') return null; console.warn('[notas] compartir falló, voy por correo', e); }
+  }
+  if (archivo) { const a = document.createElement('a'); a.href = URL.createObjectURL(archivo); a.download = nombreImg; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+  const cuerpoCorreo = texto + (archivo ? `\n\n(Adjunta la imagen que se acaba de descargar: ${nombreImg})` : '');
+  setTimeout(() => { location.href = `mailto:${String(N.correo || '').trim()}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpoCorreo)}`; }, archivo ? 400 : 0);
+  av(archivo ? 'Se abrió tu correo: adjunta la imagen que se descargó y envía' : 'Se abrió tu correo: revisa y envía'); setTimeout(() => av(''), 7000);
+  return true;
+};
+try { setTimeout(() => { const n = $('#nomObs'); if (n) n.value = localStorage.getItem('dec_notas_nombre') || ''; }, 0); } catch {}
+const OBS = { herr: null, trazos: [], medidas: [], actual: null, punto: null, nivel: null, audio: null, grab: null, color: '#D7372B', reposo: null };
+window.__obsActivo = () => !!OBS.herr;
+const svgPt = (ev) => { const s = $('#plano'), p = s.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; const q = p.matrixTransform(s.getScreenCTM().inverse()); return [q.y, q.x]; }; // → modelo (x, y)
+function herramienta(h) {
+  OBS.herr = OBS.herr === h ? null : h; OBS.punto = null;
+  document.querySelectorAll('.herr-obs [data-h]').forEach((b) => b.classList.toggle('on', b.dataset.h === OBS.herr));
+  if (OBS.herr) $('#herrPlanta').dataset.grp = $(`#herrPlanta [data-h="${OBS.herr}"]`)?.dataset.grp || '';
+  $('#plano').classList.toggle('dibujando', !!OBS.herr); $('#capaRotulos').classList.toggle('dibujando', !!OBS.herr);
+  clearTimeout(OBS.reposo); if (OBS.herr) OBS.reposo = setTimeout(() => { if (OBS.herr && !OBS.actual) herramienta(OBS.herr); }, 8000);
+  avisoObs(OBS.herr === 'rayar' ? 'Raya con el dedo · se apaga solo al dejar de rayar' : OBS.herr === 'medir' ? 'Toca dos puntos para medir' : '');
+}
+const recto = (a, p) => { const dx = p[0] - a[0], dy = p[1] - a[1], g = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI), ang = g > 90 ? 180 - g : g;   // 18 dic: con «% 90» un trazo de 90° valía 0° y el corte horizontal se anulaba
+  return ang < 15 ? [p[0], a[1]] : ang > 75 ? [a[0], p[1]] : p; };   // ✂: casi recto → perfectamente recto (diagonal solo si es claramente diagonal)
+function avisoObs(t) { const e = $('#avisoObs'); e.textContent = t; e.style.display = t ? 'block' : 'none'; }
+function pintarObs() {
+  const s = $('#plano'); let g = s.querySelector('#capaObs'); if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'capaObs'; s.appendChild(g); }
+  // ✂ / 📦 marcados en la planta (David, 30 nov 2026: «que se vea en la planta lo que estamos enmarcando»):
+  // mientras se marca, rectángulo o línea que sigue al dedo/ratón; al terminar se queda dibujado (corte con flechas hacia donde se mira).
+  const marca = (() => {
+    const m = OBS.punto && (OBS.herr === 'seccion' || OBS.herr === 'caja') && OBS.cursor ? { modo: OBS.herr, a: OBS.punto, b: OBS.cursor, previa: true } : OBS.marcado;
+    if (!m) return '';
+    const [a, b] = [m.a, m.b], col = '#E8772E', op = m.previa ? 0.75 : 1;
+    if (m.modo === 'caja') {
+      const x = Math.min(a[1], b[1]), y = Math.min(a[0], b[0]), w = Math.abs(a[1] - b[1]), hh = Math.abs(a[0] - b[0]);
+      return `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${col}" fill-opacity=".12" stroke="${col}" stroke-width=".09" stroke-dasharray=".35 .2" opacity="${op}"/>`;
+    }
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    const n = m.voltear ? [-uy, ux] : [uy, -ux];   // hacia dónde se mira en el corte (igual que maqueta.js)
+    const fl = (p, et) => { const q = [p[0] + n[0] * 0.9, p[1] + n[1] * 0.9], t = [p[0] - n[0] * 0.45, p[1] - n[1] * 0.45];
+      return `<line x1="${p[1]}" y1="${p[0]}" x2="${q[1]}" y2="${q[0]}" stroke="${col}" stroke-width=".1" marker-end="url(#flechaCorte)"/><text x="${t[1]}" y="${t[0] + 0.25}" font-size=".75" font-weight="800" text-anchor="middle" fill="${col}" style="paint-order:stroke;stroke:#fff;stroke-width:.15">${et}</text>`; };
+    return `<defs><marker id="flechaCorte" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${col}"/></marker></defs>`
+      + `<line x1="${a[1]}" y1="${a[0]}" x2="${b[1]}" y2="${b[0]}" stroke="${col}" stroke-width=".1" stroke-dasharray=".6 .2 .1 .2" opacity="${op}"/>`
+      + (m.previa ? '' : fl(a, 'A') + fl(b, "A'"));
+  })();
+  if (OBS.nivel !== nivel) { g.innerHTML = marca; return; }
+  const P = (p) => `${p[1]},${p[0]}`;
+  let h = marca + OBS.trazos.map((t) => `<polyline points="${t.pts.map(P).join(' ')}" fill="none" stroke="${t.c}" stroke-width="${t.w}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  h += OBS.medidas.map((m) => {
+    const [a, b] = [m.a, m.b], mx = (a[1] + b[1]) / 2, my = (a[0] + b[0]) / 2;
+    return `<g class="medida"><line x1="${a[1]}" y1="${a[0]}" x2="${b[1]}" y2="${b[0]}" stroke="#0E6BA8" stroke-width=".07"/><circle cx="${a[1]}" cy="${a[0]}" r=".14" fill="#0E6BA8"/><circle cx="${b[1]}" cy="${b[0]}" r=".14" fill="#0E6BA8"/>
+      <text x="${mx}" y="${my - 0.25}" font-size=".8" text-anchor="middle" font-weight="800" fill="#0E6BA8" style="paint-order:stroke;stroke:#fff;stroke-width:.18;font-family:Manrope,system-ui">${m.d.toFixed(2)} m</text></g>`;
+  }).join('');
+  if (OBS.punto) h += `<circle cx="${OBS.punto[1]}" cy="${OBS.punto[0]}" r=".16" fill="#0E6BA8"/>`;
+  g.innerHTML = h;
+  $('#guardarObs').disabled = false;   // 7 dic: la nota puede ir solo con texto
+}
+(() => {
+  const s = $('#plano');
+  s.addEventListener('pointerdown', (ev) => {
+    if (!OBS.herr) return; ev.stopPropagation(); ev.preventDefault();
+    if (OBS.nivel !== nivel) { OBS.trazos = []; OBS.medidas = []; OBS.nivel = nivel; }
+    const p = svgPt(ev);
+    if (OBS.herr === 'rayar') { OBS.actual = { c: OBS.color, w: 0.12, pts: [p] }; OBS.trazos.push(OBS.actual); try { s.setPointerCapture(ev.pointerId); } catch {} }
+    else if (OBS.herr === 'seccion' || OBS.herr === 'caja') {   // ✂ Corte 2D / 📦 Caja 3D (30 nov 2026): dos toques en la planta → abre la maqueta
+      if (!OBS.punto) { OBS.punto = p; avisoObs(OBS.herr === 'caja' ? 'Ahora toca la esquina opuesta' : 'Ahora toca el otro extremo del corte'); }
+      else { const a = OBS.punto, modo = OBS.herr, b = modo === 'seccion' ? recto(OBS.punto, p) : p, nv = nivel; OBS.punto = null; OBS.cursor = null; herramienta(modo); avisoObs('');
+        if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.3) { pintarObs(); return; }
+        // 18 dic (Arquitecto DEC): la dirección del trazo manda hacia dónde se mira. De arriba hacia abajo → a la derecha;
+        // de abajo hacia arriba → a la izquierda; de izquierda a derecha → hacia abajo; de derecha a izquierda → hacia arriba.
+        // En pantalla x = p[1] e y = p[0]; el lado normal ya cumple para los trazos horizontales, los verticales se voltean.
+        const vt = modo === 'seccion' && (b[0] - a[0]) ** 2 > (b[1] - a[1]) ** 2;
+        const abrir = (v) => { OBS.marcado = { modo, a, b, voltear: v }; pintarObs();   // se queda dibujado en la planta
+          setTimeout(() => {   // un momento para ver lo marcado antes de abrir
+            document.querySelector('nav button[data-v="vMaqueta"]').click();
+            const ir = () => { if (maqueta && maqueta.seccion) { if (modo === 'caja') maqueta.caja(a, b, nv); else { maqueta.tituloSec = null; maqueta.seccion(a, b, v, 'todos'); } } else setTimeout(ir, 150); }; ir();
+          }, 500); };
+        if (modo === 'caja') { abrir(false); return; }
+        // 25 dic (Arquitecto DEC: «no puedo elegir hacia dónde corto»): se elige con un botón; en pantalla x = p[1], y = p[0]
+        const ux = b[0] - a[0], uy = b[1] - a[1], nombre = (v) => { const dx = v ? ux : -ux, dy = v ? -uy : uy; return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? '→ Hacia la derecha' : '← Hacia la izquierda') : (dy > 0 ? '↓ Hacia abajo' : '↑ Hacia arriba'); };
+        const dc = $('#dirCorte'); OBS.marcado = { modo, a, b, voltear: vt }; pintarObs(); dc.hidden = false;
+        dc.querySelectorAll('[data-d]').forEach((x) => { const v = x.dataset.d === '1' ? vt : !vt; x.textContent = nombre(v);
+          x.onpointerenter = () => { OBS.marcado = { modo, a, b, voltear: v }; pintarObs(); }; x.onclick = () => { dc.hidden = true; abrir(v); }; });
+        { const bs = [...dc.querySelectorAll('[data-d]')]; if (/^[→↓]/.test(bs[0].textContent)) bs[0].before(bs[1]); }
+        $('#dirNo').onclick = () => { dc.hidden = true; OBS.marcado = null; pintarObs(); };
+        return; }
+    }
+    else if (OBS.herr === 'medir') {
+      if (!OBS.punto) OBS.punto = p;
+      else { const d = Math.hypot(p[0] - OBS.punto[0], p[1] - OBS.punto[1]); OBS.medidas.push({ a: OBS.punto, b: p, d: +d.toFixed(3) }); OBS.punto = null; }
+    }
+    pintarObs();
+  }, true);
+  s.addEventListener('pointermove', (ev) => { if ((OBS.herr === 'seccion' || OBS.herr === 'caja') && OBS.punto) { OBS.cursor = OBS.herr === 'seccion' ? recto(OBS.punto, svgPt(ev)) : svgPt(ev); pintarObs(); return; }
+    if (OBS.herr !== 'rayar' || !OBS.actual) return; ev.stopPropagation(); OBS.actual.pts.push(svgPt(ev)); pintarObs(); }, true);
+  const fin = (ev) => { if (OBS.actual) { ev.stopPropagation(); OBS.actual = null; } if (OBS.herr) { clearTimeout(OBS.reposo); OBS.reposo = setTimeout(() => { if (OBS.herr && !OBS.actual) herramienta(OBS.herr); }, 6000); } };
+  s.addEventListener('pointerup', fin, true); s.addEventListener('pointercancel', fin, true);
+  s.addEventListener('click', (ev) => { if (OBS.herr) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+})();
+document.querySelectorAll('.herr-obs [data-h]').forEach((b) => b.onclick = () => herramienta(b.dataset.h));
+{ // 25 dic (Arquitecto DEC): fachadas del anteproyecto, con su estilo aprobado, dentro de Distribución y medidas
+  const F = $('#fachadas'), V = F.querySelector('.fch-v'), I = V.querySelector('img'), P = new Map(); let d0 = 0;
+  const ancho = (w, cx, cy) => { const fx = (V.scrollLeft + cx) / (I.offsetWidth || 1), fy = (V.scrollTop + cy) / (I.offsetHeight || 1); I.style.width = Math.max(200, Math.min(w, I.naturalWidth * 2)) + 'px'; V.scrollLeft = fx * I.offsetWidth - cx; V.scrollTop = fy * I.offsetHeight - cy; };
+  const ajustar = () => { if (I.naturalWidth) I.style.width = Math.min(V.clientWidth, V.clientHeight * I.naturalWidth / I.naturalHeight) + 'px'; }; I.onload = ajustar; addEventListener('resize', ajustar);
+  const ver = (n) => { I.src = `planos/${n}.jpg`; F.querySelectorAll('[data-f]').forEach((b) => b.classList.toggle('on', b.dataset.f === n)); };
+  $('#btnFachadas').onclick = () => { F.hidden = false; ver('fachada_principal'); ajustar(); }; $('#fchNo').onclick = () => { F.hidden = true; };
+  F.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => ver(b.dataset.f));
+  if (UI.fachadas) { const verP = (n) => { const f = UI.fachadas[n]; if (!f) return ver(n); F.hidden = true;
+      document.querySelector('nav button[data-v="vMaqueta"]').click();
+      const ir = () => { if (maqueta && maqueta.seccion) { maqueta.tituloSec = n === 'fachada_principal' ? 'FACHADA PRINCIPAL' : 'FACHADA POSTERIOR'; maqueta.seccion(f[0], f[1], f[2], 'todos'); } else setTimeout(ir, 150); }; ir(); };
+    V.style.display = 'none'; F.style.bottom = 'auto';
+    F.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => verP(b.dataset.f));
+    $('#btnFachadas').onclick = () => { F.hidden = false; }; }
+  V.addEventListener('wheel', (e) => { e.preventDefault(); const r = V.getBoundingClientRect(); ancho(I.offsetWidth * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  V.addEventListener('pointerdown', (e) => { V.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); });
+  V.addEventListener('pointermove', (e) => { const a = P.get(e.pointerId); if (!a) return; P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 2) { const [p, q] = [...P.values()], d = Math.hypot(p[0] - q[0], p[1] - q[1]), r = V.getBoundingClientRect(); if (d0) ancho(I.offsetWidth * d / d0, (p[0] + q[0]) / 2 - r.left, (p[1] + q[1]) / 2 - r.top); d0 = d; }
+    else { V.scrollLeft -= e.clientX - a[0]; V.scrollTop -= e.clientY - a[1]; } });
+  for (const t of ['pointerup', 'pointercancel']) V.addEventListener(t, (e) => { P.delete(e.pointerId); d0 = 0; });
+}
+document.querySelectorAll('.colores-obs .col').forEach((b) => b.onclick = () => { OBS.color = b.dataset.c; document.querySelectorAll('.colores-obs .col').forEach((x) => x.classList.toggle('on', x === b)); if (OBS.herr !== 'rayar') herramienta('rayar'); });
+$('#deshacerObs').onclick = () => { if (OBS.punto) OBS.punto = null; else if (OBS.marcado && !OBS.trazos.length && !OBS.medidas.length) OBS.marcado = null; else if (OBS.medidas.length && (!OBS.trazos.length || OBS.ultimo === 'm')) OBS.medidas.pop(); else OBS.trazos.pop(); pintarObs(); };
+$('#borrarObs').onclick = () => { OBS.trazos = []; OBS.medidas = []; OBS.punto = null; OBS.marcado = null; OBS.cursor = null; pintarObs(); };
+$('#vozObs').onclick = async (ev) => {
+  const btn = ev.currentTarget;
+  if (OBS.grab) { OBS.grab.stop(); return; }
+  try {
+    const flujo = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const tipo = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+    const rec = new MediaRecorder(flujo, tipo ? { mimeType: tipo } : undefined), partes = [];
+    rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
+    rec.onstop = () => { flujo.getTracks().forEach((t) => t.stop()); OBS.audio = new Blob(partes, { type: rec.mimeType || tipo }); OBS.grab = null; btn.classList.remove('grabando'); btn.textContent = '🎙 Voz ✓'; pintarObs(); };
+    rec.start(); OBS.grab = rec; btn.classList.add('grabando'); btn.textContent = '■ Detener';
+  } catch (e) { avisoObs('No se pudo usar el micrófono'); setTimeout(() => avisoObs(''), 2500); }
+};
+async function imagenObs() {
+  // planta del nivel con los trazos y medidas encima (para la tarjeta de revisión)
+  const N = D.niveles[OBS.nivel], [X0, X1, Y0, Y1] = N.marco;
+  const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = N._fondo || N.imagen; });
+  const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d');
+  const k = c.width / (Y1 - Y0), Q = (p) => [(p[1] - Y0) * k, (p[0] - X0) * k];
+  g.drawImage(img, 0, 0); g.lineCap = g.lineJoin = 'round';
+  for (const t of OBS.trazos) { g.strokeStyle = t.c; g.lineWidth = t.w * k; g.beginPath(); t.pts.forEach((p, i) => { const [x, y] = Q(p); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+  g.font = `800 ${0.8 * k}px Manrope, system-ui`; g.textAlign = 'center';
+  for (const m of OBS.medidas) { const [ax, ay] = Q(m.a), [bx, by] = Q(m.b); g.strokeStyle = '#0E6BA8'; g.lineWidth = 0.07 * k; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+    g.lineWidth = 0.18 * k; g.strokeStyle = '#fff'; g.strokeText(`${m.d.toFixed(2)} m`, (ax + bx) / 2, (ay + by) / 2 - 0.25 * k); g.fillStyle = '#0E6BA8'; g.fillText(`${m.d.toFixed(2)} m`, (ax + bx) / 2, (ay + by) / 2 - 0.25 * k); }
+  return c.toDataURL('image/png').split(',')[1];
+}
+$('#guardarObs').onclick = () => { MAQ.enviando = false; $('#lugarObs').textContent = 'Planta · ' + (D.niveles[nivel]?.titulo || nivel); $('#dlgObs').classList.add('on'); $('#comObs').focus(); };
+$('#cancelarObs').onclick = () => { $('#dlgObs').classList.remove('on'); MAQ.enviando = false; };
+$('#enviarObs').onclick = async () => {
+  if (MAQ.enviando) return enviarMaq();
+  const b = $('#enviarObs'), est = $('#estadoObs'); if (b.disabled) return; b.disabled = true; est.textContent = 'Preparando…';
+  try {
+    const cuerpo = { datos: { tipo: 'observacion_presentador', proyecto: D.proyecto_id || D.proyecto, vista: 'planta', nivel: OBS.nivel || nivel, comentario: $('#comObs').value.trim(),
+      trazos: OBS.trazos, medidas: OBS.medidas, envio: new Date().toISOString() } };
+    OBS.nivel ||= nivel; cuerpo.imagen_png_b64 = await imagenObs();
+    if (OBS.audio) { cuerpo.audio_b64 = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(OBS.audio); }); cuerpo.audio_tipo = OBS.audio.type; }
+    $('#dlgObs').classList.remove('on'); est.textContent = '';
+    const j = window.__subir ? await window.__subir(cuerpo, 'la observación') : null;
+    if (j) { OBS.trazos = []; OBS.medidas = []; OBS.audio = null; $('#comObs').value = ''; $('#vozObs').textContent = '🎙 Voz'; pintarObs(); }
+  } catch (e) { console.warn(e); est.textContent = 'No se pudo preparar la observación.'; }
+  b.disabled = false;
+};
+
+
+// ------------------------------------------------------------------ galería y visor 360
+// Ronda 2: la galería se agrupa en Planta baja / Planta alta / Exteriores. Exterior = título que cumple esta regla (una sola, aquí):
+const RE_EXTERIOR_360 = new RegExp(UI.galeria360?.exteriores_regex || 'fachada|cochera|jard|jacuzzi|terraza techada|balc|patio de tendido|galer[ií]a lateral', 'i');   // datos.json → ui.galeria360
+const tarjeta360 = (p) => `<button data-n="${p.n}">${p.en_proceso ? '<div class="en-proceso grande">360 en proceso</div>' : `<img src="${MIN360(p)}" alt="" loading="lazy"><b class="marca360">360°</b>`}<span>${p.n}. ${esc(p.titulo)}</span><small>${esc(D.niveles[p.nivel]?.titulo || '')}</small></button>`;
+const GRUPOS360 = [['Sótano', (p) => p.nivel === 'st' && !RE_EXTERIOR_360.test(p.titulo)], ['Planta baja', (p) => p.nivel === 'pb' && !RE_EXTERIOR_360.test(p.titulo)], ['Planta alta', (p) => p.nivel === 'pa' && !RE_EXTERIOR_360.test(p.titulo)],
+  ['Exteriores', (p) => RE_EXTERIOR_360.test(p.titulo)], ['Otros', (p) => p.nivel !== 'st' && p.nivel !== 'pb' && p.nivel !== 'pa' && !RE_EXTERIOR_360.test(p.titulo)]];
+$('#rejilla').innerHTML = GRUPOS360.map(([tit, f]) => { const pp = P360.filter(f); return pp.length ? `<h2 class="grupo360">${tit}<small>${pp.length} vistas</small></h2><div class="rejilla">${pp.map(tarjeta360).join('')}</div>` : ''; }).join('');
+$('#rejilla').querySelectorAll('button').forEach((b) => b.onclick = () => abrir360(b.dataset.n));
+let r360 = null, actual = 0;
+function avisoProceso(p) {
+  let a = document.getElementById('avisoProceso');
+  if (!a) { document.body.insertAdjacentHTML('beforeend', '<div id="avisoProceso" class="aviso-proceso"></div>'); a = document.getElementById('avisoProceso'); a.onclick = () => a.classList.remove('on'); }
+  a.innerHTML = `<div><b>${p.n}. ${esc(p.titulo)}</b><span>360 en proceso</span><small>Lo estamos renderizando; aparecerá aquí en cuanto esté listo.</small></div>`;
+  a.classList.add('on'); clearTimeout(avisoProceso.k); avisoProceso.k = setTimeout(() => a.classList.remove('on'), 3500);
+}
+// navegador sin 3D (WebGL apagado o tarjeta ocupada): el 360 se ve plano y se arrastra a los lados, nunca un botón que no hace nada (Arquitecto DEC, 24 dic)
+const WEBGL_OK = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+function plano360() {
+  let d = $('#plano360');
+  if (!d) { $('#visor360').insertAdjacentHTML('afterbegin', '<div id="plano360" style="position:absolute;inset:0;background:#000 repeat-x 0 50% / auto 100%;cursor:grab;touch-action:none"></div>'); d = $('#plano360');
+    let a = null; d.onpointerdown = (e) => { a = [e.clientX, parseFloat(d.dataset.x || 0)]; d.setPointerCapture(e.pointerId); };
+    d.onpointermove = (e) => { if (!a) return; const x = a[1] + e.clientX - a[0]; d.dataset.x = x; d.style.backgroundPositionX = x + 'px'; };
+    d.onpointerup = d.onpointercancel = () => { a = null; }; }
+  const p = P360[actual]; $('#tit360').textContent = `${p.n}. ${p.titulo}`;
+  d.dataset.x = 0; d.style.backgroundPositionX = '0px'; d.style.backgroundImage = `url("${URL360(p)}")`;
+}
+async function abrir360(n) {
+  const i = P360.findIndex((p) => String(p.n) === String(n)); if (i < 0) return;   // n puede ser texto («13b»)
+  if (P360[i].en_proceso) { avisoProceso(P360[i]); return; }   // nunca se muestra una imagen vieja de otro punto
+  actual = i;
+  $('#visor360').classList.add('on');
+  if (!WEBGL_OK) { plano360(); return; }
+  THREE ||= await import('three');
+  if (!r360) {
+    const ren = new THREE.WebGLRenderer({ antialias: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio)); $('#visor360').appendChild(ren.domElement);
+    const esc3 = new THREE.Scene(), cam = new THREE.PerspectiveCamera(75, 1, 0.1, 100);
+    const esf = new THREE.Mesh(new THREE.SphereGeometry(50, 64, 32), new THREE.MeshBasicMaterial({ side: THREE.BackSide }));
+    esf.scale.x = -1; esc3.add(esf);
+    r360 = { ren, esc3, cam, esf, lon: 0, lat: 0, fov: 75 };
+    const tam = () => { const w = innerWidth, h = innerHeight; ren.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+    addEventListener('resize', tam); tam();
+    let a = null; const t = new Map();
+    ren.domElement.addEventListener('pointerdown', (e) => { t.set(e.pointerId, [e.clientX, e.clientY]); a = [e.clientX, e.clientY, r360.lon, r360.lat]; ren.domElement.setPointerCapture(e.pointerId); });
+    ren.domElement.addEventListener('pointermove', (e) => {
+      if (!t.has(e.pointerId)) return; const ant = t.get(e.pointerId); t.set(e.pointerId, [e.clientX, e.clientY]);
+      if (t.size === 2) { const v = [...t.values()]; const otro = [...t.entries()].find(([k]) => k !== e.pointerId)[1]; const d1 = Math.hypot(ant[0] - otro[0], ant[1] - otro[1]), d2 = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); r360.fov = THREE.MathUtils.clamp(r360.fov * d1 / d2, 35, 95); return; }
+      if (!a) return; const k = r360.fov / innerHeight; r360.lon = a[2] - (e.clientX - a[0]) * k; r360.lat = THREE.MathUtils.clamp(a[3] + (e.clientY - a[1]) * k, -85, 85);
+    });
+    const soltar = (e) => { t.delete(e.pointerId); a = null; };
+    ren.domElement.addEventListener('pointerup', soltar); ren.domElement.addEventListener('pointercancel', soltar);
+    ren.domElement.addEventListener('wheel', (e) => { e.preventDefault(); r360.fov = THREE.MathUtils.clamp(r360.fov + e.deltaY * 0.03, 35, 95); }, { passive: false });
+    ren.setAnimationLoop(() => {
+      if (!$('#visor360').classList.contains('on')) return;
+      cam.fov = r360.fov; cam.updateProjectionMatrix();
+      const fi = THREE.MathUtils.degToRad(90 - r360.lat), th = THREE.MathUtils.degToRad(r360.lon);
+      cam.lookAt(Math.sin(fi) * Math.cos(th), Math.cos(fi), Math.sin(fi) * Math.sin(th));
+      ren.render(esc3, cam);
+    });
+  }
+  cargar360();
+}
+function cargar360() {
+  if (!WEBGL_OK) return plano360();
+  const p = P360[actual]; $('#tit360').textContent = `${p.n}. ${p.titulo}`;
+  new THREE.TextureLoader().load(URL360(p), (tx) => {
+    tx.colorSpace = THREE.SRGBColorSpace; r360.esf.material.map?.dispose(); r360.esf.material.map = tx; r360.esf.material.needsUpdate = true;
+    // misma orientación que el recorrido: la esfera gira yaw360 y la vista arranca mirando a yaw_mirar (David, 18 nov: «me ven hacia atrás»)
+    r360.esf.rotation.y = p.yaw360 || 0;
+    if (!r360.fijo) { const y = p.yaw_mirar || 0; r360.lon = Math.atan2(-Math.cos(y), -Math.sin(y)) * 180 / Math.PI; r360.lat = 0; r360.fov = 75; }
+  });
+}
+$('#cerrar360').onclick = () => { $('#visor360').classList.remove('on'); if (P360[actual]) elegir360(P360[actual].n); };   // al volver, el punto visto queda marcado en planta y lista
+const saltar = (d) => { let k = actual; do { k = (k + d + P360.length) % P360.length; } while (P360[k].en_proceso && k !== actual); actual = k; cargar360(); };
+$('#ant360').onclick = () => saltar(-1);
+$('#sig360').onclick = () => saltar(1);
+addEventListener('keydown', (e) => { if (!$('#visor360').classList.contains('on')) return; if (e.key === 'Escape') $('#cerrar360').click(); if (e.key === 'ArrowRight') $('#sig360').click(); if (e.key === 'ArrowLeft') $('#ant360').click(); });
+
+// ------------------------------------------------------------------ maqueta (se carga al abrirla)
+let maqueta = null;
+async function iniciarMaqueta() {
+  if (!WEBGL_OK) { $('#maqCarga').textContent = 'Este navegador tiene apagado el 3D. Ábrelo en Chrome o Edge en una computadora o en los lentes; si ya estás en Chrome, ciérralo y vuelve a abrirlo.'; return; }   // nunca «Cargando…» para siempre (Arquitecto DEC, 24 dic)
+  if (maqueta) return; maqueta = {}; window.__maq = maqueta;   // para diagnóstico desde la consola
+  THREE ||= await import('three');
+  const m = await import('./maqueta.js?v=20261228h'); m.iniciar(THREE, $('#vMaqueta'), D, (maqueta.abrir360 = abrir360, maqueta)); maqueta.onCerrarSeccion = () => { document.body.classList.remove('en-seccion'); irA('vPlanta'); };
+  maqueta.onSeccion = (a, b, v) => { document.body.classList.add('en-seccion'); document.querySelectorAll('nav button[data-v]').forEach((x) => x.classList.toggle('on', x.dataset.v === 'vPlanta')); OBS.marcado = { modo: 'seccion', a, b, voltear: v }; pintarObs(); };
+}
+// ------------------------------------------------------------------ rayar en la maqueta (David, 18 nov 19:14: «el cliente quiere rayar en el 3D»)
+// Mismas herramientas que la planta (3 colores, deshacer, borrar, guardar). Los trazos quedan sobre la vista: mientras haya
+// trazos la cámara se queda quieta; al guardar se manda la vista 3D con los trazos encima y la posición de la cámara.
+const MAQ = { on: false, trazos: [], actual: null, color: '#D7372B', reposo: null, enviando: false };
+const lienzoMaq = $('#lienzoMaq');
+function tamLienzoMaq() { const r = lienzoMaq.getBoundingClientRect(), k = Math.min(2, devicePixelRatio); lienzoMaq.width = Math.max(1, r.width * k); lienzoMaq.height = Math.max(1, r.height * k); pintarMaq(); }
+new ResizeObserver(tamLienzoMaq).observe($('#vMaqueta'));
+function pintarMaq() {
+  const g = lienzoMaq.getContext('2d'), W = lienzoMaq.width, H = lienzoMaq.height; g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round';
+  for (const t of MAQ.trazos) { g.strokeStyle = t.c; g.lineWidth = Math.max(4, W * 0.004); g.beginPath(); t.p.forEach(([x, y], i) => i ? g.lineTo(x * W, y * H) : g.moveTo(x * W, y * H)); g.stroke(); }
+  $('#guardarMaq').disabled = false;
+  $('#herrMaq').dataset.grp = MAQ.on || MAQ.trazos.length ? 'rayar' : '';
+  if (maqueta?.ctl) maqueta.ctl.enabled = !MAQ.on && !MAQ.trazos.length;
+}
+function avisoMaq(t) { const e = $('#avisoMaq'); e.textContent = t; e.style.display = t ? 'block' : 'none'; }
+function rayarMaq(on) {
+  MAQ.on = on ?? !MAQ.on; $('[data-hm=rayar]').classList.toggle('on', MAQ.on); lienzoMaq.classList.toggle('dibujando', MAQ.on);
+  clearTimeout(MAQ.reposo); if (MAQ.on) MAQ.reposo = setTimeout(() => { if (MAQ.on && !MAQ.actual) rayarMaq(false); }, 8000);
+  avisoMaq(MAQ.on ? 'Raya con el dedo sobre la maqueta' : MAQ.trazos.length ? 'Guarda o borra los trazos para volver a mover la maqueta' : '');
+  if (!MAQ.on && MAQ.trazos.length) setTimeout(() => { if (!MAQ.on) avisoMaq(''); }, 3500);
+  pintarMaq();
+}
+const ptMaq = (ev) => { const r = lienzoMaq.getBoundingClientRect(); return [+((ev.clientX - r.left) / r.width).toFixed(4), +((ev.clientY - r.top) / r.height).toFixed(4)]; };
+lienzoMaq.addEventListener('pointerdown', (ev) => { if (!MAQ.on) return; ev.preventDefault(); MAQ.actual = { c: MAQ.color, p: [ptMaq(ev)] }; MAQ.trazos.push(MAQ.actual); try { lienzoMaq.setPointerCapture(ev.pointerId); } catch {} pintarMaq(); });
+lienzoMaq.addEventListener('pointermove', (ev) => { if (!MAQ.actual) return; MAQ.actual.p.push(ptMaq(ev)); pintarMaq(); });
+const finMaq = () => { if (!MAQ.actual) return; MAQ.actual = null; clearTimeout(MAQ.reposo); MAQ.reposo = setTimeout(() => { if (MAQ.on && !MAQ.actual) rayarMaq(false); }, 6000); };
+lienzoMaq.addEventListener('pointerup', finMaq); lienzoMaq.addEventListener('pointercancel', finMaq);
+$('[data-hm=rayar]').onclick = () => rayarMaq();
+document.querySelectorAll('#coloresMaq .col').forEach((b) => b.onclick = () => { MAQ.color = b.dataset.c; document.querySelectorAll('#coloresMaq .col').forEach((x) => x.classList.toggle('on', x === b)); rayarMaq(true); });
+$('#deshacerMaq').onclick = () => { MAQ.trazos.pop(); pintarMaq(); };
+$('#borrarMaq').onclick = () => { MAQ.trazos = []; pintarMaq(); avisoMaq(''); };
+$('#guardarMaq').onclick = () => { MAQ.enviando = true; $('#lugarObs').textContent = 'Maqueta Viva · la vista que tienes en pantalla'; $('#dlgObs').classList.add('on'); $('#comObs').focus(); };
+function imagenMaq() {
+  const m = maqueta; m.ren.render(m.esc, m.cam);   // mismo cuadro: se lee antes de que el navegador limpie el búfer
+  const src = m.ren.domElement, c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'); g.drawImage(src, 0, 0); g.drawImage(lienzoMaq, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png').split(',')[1];
+}
+async function enviarMaq() {
+  const cuerpo = { datos: { tipo: 'observacion_presentador', proyecto: D.proyecto_id || D.proyecto, vista: 'maqueta', nivel: 'maqueta', comentario: $('#comObs').value.trim(),
+    trazos: MAQ.trazos, camara: maqueta?.leer?.() || null, envio: new Date().toISOString() }, imagen_png_b64: imagenMaq() };
+  $('#dlgObs').classList.remove('on'); MAQ.enviando = false;
+  const j = window.__subir ? await window.__subir(cuerpo, 'la observación') : null;
+  if (j) { MAQ.trazos = []; $('#comObs').value = ''; rayarMaq(false); avisoMaq(''); }
+}
+// ------------------------------------------------------------------ maqueta: grupos de controles, vista inicial y vista limpia (16 dic 2026)
+const SUBMAQ = { filaMuebles: $('#filaMuebles'), filaSol: $('#filaSol') };
+function marcaGrupos() {
+  document.querySelectorAll('.panel-maq .grupos [data-grupo]').forEach((b) => b.classList.toggle('abierto', SUBMAQ[b.dataset.grupo].classList.contains('on')));
+  $('#btnCorte').classList.toggle('abierto', $('#filaCorte').classList.contains('on'));
+  $('#btnCorte').classList.toggle('activo', +$('#corteL').value < 100 || +$('#corteT').value < 100);
+  document.querySelector('[data-grupo=filaMuebles]').classList.toggle('activo', !!$('#filaMuebles [data-mu="0"].on'));
+}
+document.querySelectorAll('.panel-maq .grupos [data-grupo]').forEach((b) => b.onclick = () => { const el = SUBMAQ[b.dataset.grupo], abierto = el.classList.contains('on');
+  Object.values(SUBMAQ).forEach((x) => x.classList.remove('on')); $('#filaCorte').classList.remove('on'); if (!abierto) el.classList.add('on'); marcaGrupos(); });
+$('#btnCorte').addEventListener('click', () => { Object.values(SUBMAQ).forEach((x) => x.classList.remove('on')); setTimeout(marcaGrupos, 0); }, true);
+$('#panelMaq').addEventListener('click', () => setTimeout(marcaGrupos, 0));
+marcaGrupos();   // 18 dic: Luz solar abierta desde el inicio
+$('#panelMaq').addEventListener('input', () => setTimeout(marcaGrupos, 0));
+$('#btnVistaInicial').onclick = () => maqueta?.vistaInicial?.();
+$('#medirEnPlanta').onclick = () => { irA('vPlanta'); if (OBS.herr !== 'seccion') herramienta('seccion'); };
+const VLM = VLC.maqueta === false ? null : vistaLimpia({ vista: $('#vMaqueta'), boton: $('#btnLimpiaMaq'), pantallaCompleta: VLC.pantalla_completa !== false });
+if (!VLM) $('#btnLimpiaMaq').hidden = true;
+// ------------------------------------------------------------------ pantalla completa del navegador (separada de la vista limpia; combinables)
+// iPhone (Safari) no la tiene para páginas: ahí el botón no aparece y la vista limpia ocupa 100dvh.
+if (!pantallaCompleta.soportada() || VLC.pantalla_completa === false) $('#btnPantalla').hidden = true;
+$('#btnPantalla').onclick = () => pantallaCompleta.alternar();
+const marcaCompleta = () => { const on = pantallaCompleta.activa(); document.body.classList.toggle('completa', on); $('#btnPantalla').textContent = on ? '✕' : '⛶'; $('#btnPantalla').title = on ? 'Salir de pantalla completa' : 'Pantalla completa'; };
+pantallaCompleta.alCambiar(marcaCompleta); marcaCompleta();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // para «Agregar a pantalla principal» como app
+// ------------------------------------------------------------------ estado de la página (para la grabación de sesión y su reproducción)
+const r2 = (v) => Math.round(v * 100) / 100;
+window.__app = {
+  D,
+  estado() {
+    const vista = document.querySelector('.vista.on')?.id || 'vPlanta';
+    const st = { v: vista, k: nivel, md: MODO, vb: $('#plano').getAttribute('viewBox'), n: MODO_NOCHE ? 1 : 0, l: MODO_NUM ? 1 : 0,
+      sl: $('#vPlanta').classList.contains('sin-lista') ? 1 : 0, z: zonaSel ?? null };
+    try { st.o = { k: OBS.nivel, t: OBS.trazos.map((t) => ({ c: t.c, w: t.w, p: t.pts.map((q) => [r2(q[0]), r2(q[1])]) })), m: OBS.medidas, pt: OBS.punto }; } catch {}
+    if ($('#visor360').classList.contains('on') && r360) st.p360 = { i: actual, lon: r2(r360.lon), lat: r2(r360.lat), f: r2(r360.fov) };
+    if (vista === 'vMaqueta' && maqueta?.leer) st.maq = maqueta.leer();
+    st.cz = $('#plano').classList.contains('con-cotas') ? 1 : 0;
+    st.sb = SOMBRA;
+    st.sm = SIN_MUEBLES ? 1 : 0;
+    if (MAQ.trazos.length) st.mt = MAQ.trazos;
+    return st;
+  },
+  async aplicar(st, prev = {}) {
+    if (st.v !== prev.v) irA(st.v);
+    if (st.n !== prev.n && $('#btnNoche')) { MODO_NOCHE = !!st.n; $('#btnNoche').textContent = MODO_NOCHE ? '☀ Día' : '☾ Noche'; }
+    if (st.l !== prev.l) { MODO_NUM = !!st.l; $('#btnNum').classList.toggle('on', MODO_NUM); }
+    if (st.sb != null && st.sb !== prev.sb) { SOMBRA = st.sb; document.querySelectorAll('#sombras button').forEach((x) => x.classList.toggle('on', x.dataset.s === SOMBRA)); }
+    if (st.sm != null && st.sm !== prev.sm) { SIN_MUEBLES = !!st.sm; document.querySelectorAll('#plMuebles button').forEach((x) => x.classList.toggle('on', (x.dataset.mu === '0') === SIN_MUEBLES)); }
+    if (st.md && st.md !== MODO) ponModo(st.md, true);
+    if (st.k !== prev.k || st.n !== prev.n || st.l !== prev.l || st.sb !== prev.sb || st.sm !== prev.sm) pintarPlanta(st.k);
+    if (st.vb && st.vb !== prev.vb) $('#plano').setAttribute('viewBox', st.vb);
+    $('#vPlanta').classList.toggle('sin-lista', !!st.sl);
+    if (st.z !== prev.z) { if (st.z != null) elegirZona(st.z); else { document.querySelectorAll('.zona').forEach((z) => z.classList.remove('on')); fichaNivel(); } }
+    if (st.o && JSON.stringify(st.o) !== JSON.stringify(prev.o)) { OBS.nivel = st.o.k; OBS.trazos = st.o.t.map((t) => ({ c: t.c, w: t.w, pts: t.p })); OBS.medidas = st.o.m || []; OBS.punto = st.o.pt || null; pintarObs(); }
+    if (st.p360) {
+      if (!prev.p360 || prev.p360.i !== st.p360.i || !$('#visor360').classList.contains('on')) await abrir360(P360[st.p360.i].n);
+      if (r360) { r360.lon = st.p360.lon; r360.lat = st.p360.lat; r360.fov = st.p360.f; r360.fijo = true; }
+    } else if (prev.p360) $('#visor360').classList.remove('on');
+    if (st.maq) { if (!maqueta) await iniciarMaqueta(); maqueta?.poner?.(st.maq); }
+    if (st.cz && !st.md && MODO !== 'medidas') ponModo('medidas');
+    if (JSON.stringify(st.mt || []) !== JSON.stringify(prev.mt || [])) { MAQ.trazos = st.mt || []; pintarMaq(); }
+  },
+};
+
+const PORT = D.portada && !location.hash;
+// 18 dic 2026 (Arquitecto DEC, por voz): «las vistas donde yo esté deben de tener un botón de inicio a donde está la portada principal del proyecto».
+if (D.portada) {
+  const P = D.portada, im = P.imagenes || [];
+  $('#porTit').textContent = P.titulo || D.proyecto || 'Residencia'; if (P.subtitulo) $('#porSub').textContent = P.subtitulo; if (P.ceja) $('#porCeja').textContent = P.ceja;
+  $('#porFoto').style.backgroundImage = `url('${im[0]}')`;
+  $('#porMini').innerHTML = im.slice(1, 3).map((s) => `<div style="background-image:url('${s}')"></div>`).join('');
+  $('#maqCarga').style.backgroundImage = `url('${im[0]}')`;
+  if (PORT) $('#portada').hidden = false;
+  $('#portada').querySelectorAll('[data-ir]').forEach((b) => b.onclick = () => { irA(b.dataset.ir); $('#portada').classList.add('fuera'); });
+}
+$('#btnInicio').hidden = !D.portada;
+$('#btnInicio').onclick = () => { const p = $('#portada'); p.hidden = false; p.classList.remove('fuera'); try { history.replaceState(null, '', location.pathname + location.search); } catch {} };
+const h0 = location.hash.slice(1) || (PORT ? 'planta' : 'maqueta'); if (h0) { const v = { maqueta: 'vMaqueta', 'maqueta-vector': 'vMaqueta', recorrido: 'vRecorrido', galeria: 'vGaleria', planta: 'vPlanta' }[h0]; if (v) irA(v); }
+</script>
+<script type="module">
+const $id = (i) => document.getElementById(i);
+const a = document.querySelector('#vRecorrido a.btn');
+if (a) { a.removeAttribute('target'); }
+</script>
+<script src="interfaz-dec.js?v=20261218b" defer></script>
+<script>(() => { const b = document.getElementById('btnVector'); if (!b) return; const on = !!window.__vector;
+  b.classList.toggle('abierto', on); b.setAttribute('aria-pressed', on);
+  b.onclick = () => { location.hash = on ? 'maqueta' : 'maqueta-vector'; location.reload(); }; })();</script>
+</body>
+</html>

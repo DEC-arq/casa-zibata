@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Casa Zibatá · Planos AP</title><style>
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f1ec;color:#1b1f1d}header{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd}
+button,a{border:1px solid #BB552F;background:#fff;color:#BB552F;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;text-decoration:none}
+button.on{background:#BB552F;color:#fff}main{overflow:auto;height:calc(100vh - 60px);cursor:grab;touch-action:none}main.arr{cursor:grabbing}img{display:block;margin:0 auto;background:#fff;max-width:none;user-select:none;-webkit-user-drag:none}.zm{margin-left:auto;display:flex;gap:4px}.zm button{min-width:40px}</style></head>
+<body><header><a href="./">← Presentación</a><button onclick="ver(0)" id="t0">Planta baja</button><button onclick="ver(1)" id="t1">Primer nivel</button><button onclick="ver(2)" id="t2">Fachada principal</button><button onclick="ver(3)" id="t3">Fachada posterior</button><button onclick="ver(4)" id="t4">Corte longitudinal</button><button onclick="ver(5)" id="t5">Corte transversal</button><span class="zm"><button onclick="zoom(1/1.25)" title="Alejar">−</button><button onclick="ajustar()" title="Ver la lámina completa">Ajustar</button><button onclick="zoom(1.25)" title="Acercar">+</button></span></header><main id="vp"><img id="hoja" alt="Plano del anteproyecto" draggable="false"></main><script>
+const H=["planos/planta_pb.jpg", "planos/planta_pa.jpg", "planos/fachada_principal.jpg", "planos/fachada_posterior.jpg", "planos/corte_CL.jpg", "planos/corte_CT.jpg"];const I=document.getElementById('hoja'),V=document.getElementById('vp');let W=0;
+// 21 dic 2026 (Arquitecto DEC: «no puedo hacer zoom»): abre ajustada; rueda o pellizco acercan donde está el cursor; arrastrar mueve
+function ancho(w,cx,cy){const r=V.getBoundingClientRect();cx??=r.width/2;cy??=r.height/2;const fx=(V.scrollLeft+cx)/(I.offsetWidth||1),fy=(V.scrollTop+cy)/(I.offsetHeight||1);
+ W=Math.max(200,Math.min(w,I.naturalWidth*3||w));I.style.width=W+'px';V.scrollLeft=fx*I.offsetWidth-cx;V.scrollTop=fy*I.offsetHeight-cy;}
+function ajustar(){if(!I.naturalWidth)return;const r=V.getBoundingClientRect();ancho(Math.min(r.width-8,(r.height-8)*I.naturalWidth/I.naturalHeight));}
+function zoom(k,cx,cy){ancho(W*k,cx,cy);}
+I.onload=ajustar;window.onresize=ajustar;
+V.addEventListener('wheel',e=>{e.preventDefault();const r=V.getBoundingClientRect();zoom(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top);},{passive:false});
+const P=new Map();let d0=0;
+V.addEventListener('pointerdown',e=>{V.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);V.classList.add('arr');});
+V.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const [x0,y0]=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+ if(P.size===2){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=V.getBoundingClientRect();if(d0)zoom(d/d0,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top);d0=d;}
+ else{V.scrollLeft-=e.clientX-x0;V.scrollTop-=e.clientY-y0;}});
+const fin=e=>{P.delete(e.pointerId);d0=0;if(!P.size)V.classList.remove('arr');};V.addEventListener('pointerup',fin);V.addEventListener('pointercancel',fin);
+function ver(i){I.src=H[i];document.querySelectorAll('header button[id^=t]').forEach((b,k)=>b.classList.toggle('on',k===i));}ver(0);
+</script></body></html>
