@@ -200,7 +200,7 @@ function mostrarRotulo(nombre, nivel = '') {
   clearTimeout(tRotulo); tRotulo = setTimeout(() => r.classList.remove('visible'), 4500);
 }
 
-// Menú a voluntad (David, 20 nov 2026; reemplaza el auto-ocultar a los 4 s): el menú se queda hasta que se pulsa
+// Menú a voluntad (LP, 20 nov 2026; reemplaza el auto-ocultar a los 4 s): el menú se queda hasta que se pulsa
 // «Ocultar menú» y regresa con la pestañita de la orilla. Es una clase del body, así que se conserva al pasar de un
 // 360 a otro (y en la misma pestaña, al recargar). El logo DEC de la esquina nunca se esconde.
 const ES_IPHONE = /iPhone|iPod/.test(navigator.userAgent);
@@ -639,7 +639,7 @@ const COLOR_NARANJA_DEC = 0xbb552f;   // naranja del logotipo DEC
 const COLOR_ANILLO = 0xb4b4b4;        // gris
 const marcador = new THREE.Group();
 {
-  // Marca DEC (David, 15 nov 2026): círculo gris, flecha naranja DEC y logotipo DEC adentro (proporción original)
+  // Marca DEC (LP, 15 nov 2026): círculo gris, flecha naranja DEC y logotipo DEC adentro (proporción original)
   const anillo = new THREE.Mesh(
     new THREE.RingGeometry(0.22, 0.27, 48).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: COLOR_ANILLO, transparent: true, opacity: 0.95, depthWrite: false })
@@ -698,7 +698,7 @@ esferaFundido.renderOrder = 1000;
 esferaFundido.visible = false;
 camara.add(esferaFundido);
 let fundidoEstado = null;
-// Transiciones (David, 19 nov 2026): el fundido acepta color (blanco cálido al entrar a un 360) y, si alMedio
+// Transiciones (LP, 19 nov 2026): el fundido acepta color (blanco cálido al entrar a un 360) y, si alMedio
 // regresa una promesa (el 360 aún se está bajando), se queda cubierto hasta que termine (máximo 15 s).
 const NEGRO = 0x000000, BLANCO_CALIDO = 0xfff1dc;
 function fundido(alMedio, duracion = 0.14, color = NEGRO) {
@@ -964,7 +964,7 @@ function actualizarVR(dt) {
     // girar la muñeca o empujar el joystick derecho gira la flecha; al soltar quedas mirando hacia ella.
     if (gatillo) {
       apuntando = true;
-      // REV3 de David (16 nov): joystick derecho adelante/atrás alarga o acorta el tiro; la muñeca gira la flecha
+      // REV3 de LP (16 nov): joystick derecho adelante/atrás alarga o acorta el tiro; la muñeca gira la flecha
       if (Math.abs(y) > 0.25) alcanceArco = THREE.MathUtils.clamp(alcanceArco - y * dt * 0.9, 0.45, 1.6);
       destino = calcularArco(der);
       if (destino) {
@@ -999,7 +999,7 @@ function actualizarVR(dt) {
 function calcularArco(c) {
   const o = new THREE.Vector3(); c.getWorldPosition(o);
   const q = new THREE.Quaternion(); c.getWorldQuaternion(q);
-  // velocidad del arco: 8 m/s no libraba los barandales al subir de nivel (REV2 de David); configurable
+  // velocidad del arco: 8 m/s no libraba los barandales al subir de nivel (REV2 de LP); configurable
   const v = new THREE.Vector3(0, 0, -1).applyQuaternion(q).multiplyScalar((CONFIG.movimiento.velocidad_arco ?? 11) * alcanceArco);
   const pos = arco.geometry.attributes.position;
   const p = o.clone(), sig = new THREE.Vector3(), seg = new THREE.Vector3();
@@ -1053,9 +1053,9 @@ window.addEventListener('blur', () => teclas.clear());
 
 let arrastre = null;
 const lienzo = renderer.domElement;
-// Renders 360 como en Panoee (David, 16 nov 2026): la imagen sigue al dedo (arrastrar a la derecha mira a la izquierda),
+// Renders 360 como en Panoee (LP, 16 nov 2026): la imagen sigue al dedo (arrastrar a la derecha mira a la izquierda),
 // pellizcar o la rueda del mouse acercan y alejan (campo de visión de 30° a 90°).
-const FOV_BASE = 70, FOV_MIN = 21, FOV_MAX = 117;   // 20 nov 2026 (David): zoom 30 % más amplio (antes 30–90°)
+const FOV_BASE = 70, FOV_MIN = 21, FOV_MAX = 117;   // 20 nov 2026 (LP): zoom 30 % más amplio (antes 30–90°)
 const dedos = new Map(); let pellizco = null;
 function fijarFov(f) { camara.fov = THREE.MathUtils.clamp(f, FOV_MIN, FOV_MAX); camara.updateProjectionMatrix(); }
 lienzo.addEventListener('pointerdown', (e) => {
@@ -1181,7 +1181,7 @@ function actualizarTactil(dt) {
   const desp = new THREE.Vector3().addScaledVector(f, -vecStick.y).addScaledVector(derecha, vecStick.x);
   const m = Math.min(1, desp.length());
   if (!m) return;
-  // En celular, 60 % más rápido al tope del joystick (David, 15 nov 2026)
+  // En celular, 60 % más rápido al tope del joystick (LP, 15 nov 2026)
   desp.normalize().multiplyScalar(CONFIG.movimiento.velocidad * (CONFIG.movimiento.factor_movil ?? 1.6) * m * dt);
   caminar(desp);
 }
@@ -2018,7 +2018,7 @@ function prepararMateriales(raiz) {
         m.color.set(CONFIG.vidrio.color || '#2a2d30'); m.roughness = 0.03; m.metalness = 0.1; m.lightMap = null;
         m.envMapIntensity = CONFIG.vidrio.reflejo ?? 1.5; m.userData.vidrioDEC = true; if (m.emissive) m.emissive.set(0);   // 28 dic: el cristal de ArchiCAD traía emisión blanca y se veía blanco m.needsUpdate = true;
       }
-      // 8 dic 2026 (David): el vidrio bronce de las vitrinas de la cocina llegaba OPACO (café liso). Vidrio bronce = transparente tintado.
+      // 8 dic 2026 (LP): el vidrio bronce de las vitrinas de la cocina llegaba OPACO (café liso). Vidrio bronce = transparente tintado.
       if (/vidrio_bronce|bronce_vidrio|bronze_glass/i.test(m.name || '') && !m.userData.vidrioDEC) {
         m.transparent = true; m.opacity = 0.42; m.depthWrite = false; m.transmission = 0;
         m.color.set(0x7a5a3a); m.roughness = 0.08; m.metalness = 0;
@@ -2520,7 +2520,7 @@ async function terminarProgresiva() {
 // entra con fundido, se repite y se silencia con el botón «Música» o con Y del control izquierdo.
 // ----------------------------------------------------------------------------
 // Web Audio (no <audio>): en las Quest el elemento de audio de la página no sonaba al entrar a VR
-// (REV1 y REV2 de David, 15 nov 2026). El contexto se crea y reanuda dentro de un gesto (toque, clic,
+// (REV1 y REV2 de LP, 15 nov 2026). El contexto se crea y reanuda dentro de un gesto (toque, clic,
 // «Entrar a VR» o el gatillo del control en VR) y el fundido lo hace el reloj de audio, no la página.
 let audioCtx = null, ganancia = null, bufferMusica = null, fuenteMusica = null, musicaActiva = true;
 const volMusica = () => CONFIG.musica_volumen ?? 0.2;
@@ -2539,11 +2539,11 @@ function asegurarAudio() {
 }
 
 // ----------------------------------------------------------------------------
-// Sonidos de transición (David, 19 y 20 nov 2026)
+// Sonidos de transición (LP, 19 y 20 nov 2026)
 // - Del recorrido al 360 (parado en el logo DEC): «whoosh». Entre 360: acento más discreto o nada.
 // - Teletransportes dentro del 3D: sin sonido.
 // - Volumen ~30 % (escena.json "transiciones": {"volumen": 0.3}); botón «Sonido» (y Y del control izq. en VR) silencia todo.
-// - Opciones (20 nov, numeradas para que David elija): "transiciones": {"entrada": 1-4, "paso": 1-3, "probar_opciones": true}
+// - Opciones (20 nov, numeradas para que LP elija): "transiciones": {"entrada": 1-4, "paso": 1-3, "probar_opciones": true}
 //   Entrada: 1 Whoosh grave (el que aprobó; Epidemic «Short, Deep, Dry») · 2 Barrido digital · 3 Whoosh con brillo ·
 //   4 Pulso tecnológico (2-4 sintetizados por DEC, generar_sonidos.py). Entre 360: 1 whoosh suave (versión corta de la
 //   entrada elegida) · 2 blip tecnológico · 3 sin sonido. También por liga: ?entrada=3&paso=2&musica=2.
@@ -2556,7 +2556,7 @@ let sonidoActivo = true;
 try { sonidoActivo = localStorage.getItem('dec_sonido') !== 'no'; } catch { /* sin almacenamiento */ }
 const NOMBRES_ENTRADA = ['Whoosh grave', 'Barrido digital', 'Whoosh con brillo', 'Pulso tecnológico'];
 const NOMBRES_PASO = ['Whoosh suave', 'Blip tecnológico', 'Sin sonido'];
-// Elegidas por David el 20 nov 2026 (prueba /transiciones/): entrada 1 (whoosh grave), entre 360 la 2 (blip), música la 2 (piano suave)
+// Elegidas por LP el 20 nov 2026 (prueba /transiciones/): entrada 1 (whoosh grave), entre 360 la 2 (blip), música la 2 (piano suave)
 const opcionSonido = { entrada: 1, paso: 2 };
 const ARCHIVOS_SONIDO = ['entrada_1', 'entrada_2', 'entrada_3', 'entrada_4', 'suave_1', 'suave_2', 'suave_3', 'suave_4', 'blip'];
 const buffersSonido = {};
@@ -2640,7 +2640,7 @@ function prepararSonidos() {
 // Música de fondo (20 nov 2026): "musica": "x.mp3" o "musica_opciones": [{"archivo", "nombre"}], "musica_volumen": 0.2.
 // Entra con fundido de 2 s en el primer toque, se repite sin corte (las pistas traen el lazo hecho, preparar_musica.py),
 // «Música: sí/no» se recuerda (también entre 360 y al volver), y con probar_opciones se elige entre las pistas.
-// Sin "musica" en escena.json suena la música DEC elegida por David (musica/musica_dec.mp3, junto al visor); "musica": false la quita.
+// Sin "musica" en escena.json suena la música DEC elegida por LP (musica/musica_dec.mp3, junto al visor); "musica": false la quita.
 const opcionesMusica = () => CONFIG.musica === false ? [] : CONFIG.musica_opciones?.length ? CONFIG.musica_opciones
   : [{ archivo: CONFIG.musica || 'musica/musica_dec.mp3', nombre: 'Música' }];
 let opcionMusica = 0;
@@ -2710,7 +2710,7 @@ function prepararMusica() {
 }
 
 // ----------------------------------------------------------------------------
-// Vistas técnicas (David, 22 nov 2026): apagar los muebles para ver qué hay detrás (contactos detrás de la tele o del bar)
+// Vistas técnicas (LP, 22 nov 2026): apagar los muebles para ver qué hay detrás (contactos detrás de la tele o del bar)
 // y resaltar en naranja las instalaciones (contactos, apagadores, salidas). Sin geometría extra: solo visibilidad y material.
 // Capa de cada pieza: extras.capa del GLB si la cadena la marcó (fase 2); si no, por nombre (ArchiCAD = «.ARQ»/«.EST»).
 // Botones «Muebles» e «Instalaciones»; en el Quest, clic del joystick DERECHO: todo → sin muebles → + instalaciones → todo.
@@ -2926,7 +2926,7 @@ function actualizarDebug() {
 
 
 // ----------------------------------------------------------------------------
-// Renders 360 (calidad de render final, estéreo arriba-abajo) · David, 15 nov 2026
+// Renders 360 (calidad de render final, estéreo arriba-abajo) · LP, 15 nov 2026
 // escena.json: "renders_360": {"carpeta": "360/", "estereo": true, "opacidad_disco": 0.28,
 //   "puntos": [{"n", "titulo", "archivo", "miniatura", "pos": [x, y, z] (visor), "yaw360": rad, "yaw_mirar": rad}]}
 // - Discos DEC en el piso (1 m, logo translúcido): clic para abrir; en VR, parado encima y A.
@@ -3127,7 +3127,7 @@ async function abrir360(i) {
   const turno = ++cargando360;
   const entrada = !modo360;                       // del recorrido (o de la portada) al primer 360
   if (!modo360) posAntes360 = rig.position.clone();
-  // Transición (David, 19 nov 2026): el logo DEC se ilumina, suena el «whoosh» y el fundido a blanco cálido
+  // Transición (LP, 19 nov 2026): el logo DEC se ilumina, suena el «whoosh» y el fundido a blanco cálido
   // empieza YA; el 360 se baja mientras tanto (o ya venía precargado) y el blanco espera a que esté listo.
   const pr = cargarTex360(i); cache360.delete(i);   // se consume: ya no cuenta para la precarga
   if (entrada && discos360[i]) discos360[i].userData.brillo = 1;
@@ -3160,8 +3160,8 @@ async function abrir360(i) {
     modo360 = true; indice360 = i;
     modelo.visible = false; discos360.forEach((d) => (d.visible = false));
     arco.visible = false; marcador.visible = false;
-    // Desde el recorrido: misma vista que traías (el 360 está alineado al mundo). Entre 360: hacia donde lo encuadró David.
-    // 18 nov (David, REV7): SIEMPRE hacia donde David definió el punto (mira de puntos_360_david.json), también al entrar desde el recorrido.
+    // Desde el recorrido: misma vista que traías (el 360 está alineado al mundo). Entre 360: hacia donde lo encuadró LP.
+    // 18 nov (LP, REV7): SIEMPRE hacia donde LP definió el punto (mira de puntos_360_david.json), también al entrar desde el recorrido.
     {
       const objetivo = p.yaw_mirar ?? 0;
       if (renderer.xr.isPresenting) rig.rotation.y += objetivo - yawCabeza();
@@ -3268,7 +3268,7 @@ iniciar().catch((e) => {
 });
 
 // ----------------------------------------------------------------------------
-// Planos acotados (5 dic 2026, David: la maqueta virtual lleva las plantas con cotas).
+// Planos acotados (5 dic 2026, LP: la maqueta virtual lleva las plantas con cotas).
 // escena.json: "planos": [{"nombre": "Planta baja", "imagen": "planos/PB.png"}, {"nombre": "Planta alta", "imagen": "planos/PA.png"}]
 // Panel 2D (tablet, celular y escritorio): pestañas por nivel, zoom con rueda / pellizco / botones, arrastre, doble clic ajusta.
 function prepararPlanos() {
@@ -3321,7 +3321,7 @@ function prepararPlanos() {
 }
 
 // ----------------------------------------------------------------------------
-// Notas del cliente (7 dic 2026, David/TOCAYITO: «dejar notas de lo que falta para terminar»).
+// Notas del cliente (7 dic 2026, LP/TOCAYITO: «dejar notas de lo que falta para terminar»).
 // escena.json: "notas": {"proyecto": "Mallorca", "correo": "alguien@dominio", "asunto": "Notas maqueta Mallorca", "whatsapp": ""}  (whatsapp vacío = sin botón)
 // Sin servidor: «Enviar» abre WhatsApp (wa.me) o el correo (mailto) con el texto armado. Las notas se pueden
 // juntar en una lista (se guarda en este navegador) y mandarse de una vez. El lugar se pone solo: el render 360
@@ -3348,7 +3348,7 @@ function prepararNotas() {
   const N = CONFIG.notas; if (!N) return;
   const PROY = N.proyecto || CONFIG.portada?.titulo || CONFIG.titulo || 'Proyecto';
   const CLAVE = 'dec_notas_' + PROY;
-  const CON_WA = !!String(N.whatsapp || '').replace(/\D/g, '');   // 7 dic: sin número no hay botón de WhatsApp (David: solo correo)
+  const CON_WA = !!String(N.whatsapp || '').replace(/\D/g, '');   // 7 dic: sin número no hay botón de WhatsApp (LP: solo correo)
   const ASUNTO = N.asunto || `Notas maqueta ${PROY}`;
   const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || '[]'); } catch { return []; } };
   const guardar = (l) => { try { localStorage.setItem(CLAVE, JSON.stringify(l)); } catch { /* nada */ } };

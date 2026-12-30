@@ -14,12 +14,12 @@ import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeom
 
 export function iniciar(THREE, cont, D, estado) {
   const M = D.maqueta || {};
-  // 7 dic 2026 (David: «no se pudo cargar» en su Galaxy Tab S8 Ultra): el modelo completo pide ~1 GB de texturas en la tarjeta.
+  // 7 dic 2026 (LP: «no se pudo cargar» en su Galaxy Tab S8 Ultra): el modelo completo pide ~1 GB de texturas en la tarjeta.
   // Tablets y celulares (pantalla táctil) abren la versión móvil: texturas de 256 px en WebP y muebles aligerados (~16 MB, ~130 MB en la tarjeta).
   // ?modelo=completo / ?modelo=movil fuerza una u otra. Si la elegida falla, se intenta la otra.
   const PIDE = new URLSearchParams(location.search).get('modelo');
   const MOVIL = PIDE ? PIDE === 'movil' : matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
-  // 9 dic 2026 (David: «desde la maqueta se ve muy gacho… en el recorrido se ve bien»): si datos.json trae maqueta.horneada, la maqueta
+  // 9 dic 2026 (LP: «desde la maqueta se ve muy gacho… en el recorrido se ve bien»): si datos.json trae maqueta.horneada, la maqueta
   // carga EL MISMO glb horneado del recorrido con sus lightmaps (luz ya incluida). Sin luz de tiempo real en lo horneado.
   const HORN = M.horneada || (window.__vector ? M.horneada_vector : null) || null;   // 28 dic: botón Vectorización
   const GLB_COMPLETO = HORN ? HORN.glb : ((location.hostname === 'localhost' && M.glb_local) || M.glb || 'mallorca_maqueta.glb');
@@ -37,28 +37,28 @@ export function iniciar(THREE, cont, D, estado) {
   const TONO_FONDO = 0xebe8e2, FONDO = new THREE.Color(TONO_FONDO);
   esc.background = FONDO;
   const cam = new THREE.PerspectiveCamera(35, 1, 0.05, 400);
-  // David, 18 nov 19:14: «no me deja acercarme al comedor». Sin tope de acercamiento ni choques: el zoom va hacia donde
+  // LP, 18 nov 19:14: «no me deja acercarme al comedor». Sin tope de acercamiento ni choques: el zoom va hacia donde
   // apunta el dedo o el ratón y puede atravesar muros; doble toque en un punto lo vuelve el centro de giro.
-  const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = true; ctl.minPolarAngle = 0.01; ctl.maxPolarAngle = Math.PI - 0.01;   // David, 18 nov noche: poder ver el plafón desde adentro
+  const ctl = new OrbitControls(cam, ren.domElement); ctl.enableDamping = true; ctl.minPolarAngle = 0.01; ctl.maxPolarAngle = Math.PI - 0.01;   // LP, 18 nov noche: poder ver el plafón desde adentro
   ctl.zoomToCursor = true; ctl.screenSpacePanning = true; ctl.minDistance = 0.3;
-  const hemi = new THREE.HemisphereLight(0xf4f1ea, 0xb8b2a6, 1.7); esc.add(hemi);   // 8 dic: con normales planas las caras a la sombra quedaban grises; más relleno (David: blanco, bajo contraste)
+  const hemi = new THREE.HemisphereLight(0xf4f1ea, 0xb8b2a6, 1.7); esc.add(hemi);   // 8 dic: con normales planas las caras a la sombra quedaban grises; más relleno (LP: blanco, bajo contraste)
   const sol = new THREE.DirectionalLight(0xfff1dc, 2.6); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0004;
   esc.add(sol); esc.add(sol.target);
   const piso = new THREE.Mesh(new THREE.CircleGeometry(300, 64), new THREE.MeshBasicMaterial({ color: TONO_FONDO, toneMapped: false })   /* 16 dic: piso neutro del mismo tono que el horizonte del fondo (sin costo) */);
   piso.rotation.x = -Math.PI / 2; piso.position.y = -0.06; piso.receiveShadow = true; esc.add(piso);
   const corte = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000);
-  // ✂ Corte (David, 18 nov): planos verticales a lo largo (normal X) y a lo ancho (normal Z). Se queda lo que está del lado de la calle / del frente de la cámara inicial.
+  // ✂ Corte (LP, 18 nov): planos verticales a lo largo (normal X) y a lo ancho (normal Z). Se queda lo que está del lado de la calle / del frente de la cámara inicial.
   const corteL = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1000), corteT = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1000);
-  // 📦 Caja de corte (David, 30 nov 2026): se queda solo lo que está dentro de un cubo (p. ej. la escalera). 6 planos hacia adentro;
+  // 📦 Caja de corte (LP, 30 nov 2026): se queda solo lo que está dentro de un cubo (p. ej. la escalera). 6 planos hacia adentro;
   // apagados con constante 1000. Orden: x0, x1, y0, y1, z0, z1 (coordenadas de three: x = X, y = altura, z = −Y del modelo).
   const CAJA = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((n) => new THREE.Plane(new THREE.Vector3(...n), 1000));
   // ✂ Corte 2D / sección (30 nov 2026): plano del corte + dos laterales que recortan a lo largo de la línea marcada en la planta
   const SEC = [0, 1, 2].map(() => new THREE.Plane(new THREE.Vector3(1, 0, 0), 1000));
-  // Niveles (David, 30 nov 2026): ver todos o un solo nivel en la caja y en el corte. Piso y techo del rango, en altura de three.
+  // Niveles (LP, 30 nov 2026): ver todos o un solo nivel en la caja y en el corte. Piso y techo del rango, en altura de three.
   const NIV = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 1000), new THREE.Plane(new THREE.Vector3(0, -1, 0), 1000)];
   const PLANOS = [corte, corteL, corteT, ...CAJA, ...SEC, ...NIV];
   const DEPTH_SIN_CORTE = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });   // sombras de la casa completa (sin cortes)
-  // ■ Lo cortado en negro sólido (12 dic 2026, David: «los muros cortados se ven parte negros y parte translúcidos o huecos»).
+  // ■ Lo cortado en negro sólido (12 dic 2026, LP: «los muros cortados se ven parte negros y parte translúcidos o huecos»).
   // Antes: al cortar, todo pasaba a FrontSide y una «tapa» BackSide negra (copia de la malla) solo en piezas > 1.2 m. El export de Archicad
   // trae muros y losas partidos en piezas por material (cada pieza abierta), sólidos encimados (losa + trabe + muro) y caras faltantes:
   // las piezas chicas quedaban huecas y donde un sólido se mete en otro se veía su cara blanca. Ahora, dos capas:
@@ -88,7 +88,7 @@ export function iniciar(THREE, cont, D, estado) {
     m.customProgramCacheKey = () => 'corteNegro'; m.needsUpdate = true; };
   let cortando = false;
   function modoCorte(on) { if (on === cortando) return; cortando = on; UCORTE.value = on ? 1 : 0; }
-  // Plafones (David, 7 dic 2026: «el plafón de tablaroca me tapa la vista de la sala»): se apagan en las vistas por nivel (Planta baja / alta)
+  // Plafones (LP, 7 dic 2026: «el plafón de tablaroca me tapa la vista de la sala»): se apagan en las vistas por nivel (Planta baja / alta)
   const PLAFONES = [];
   const plafonesSegunCorte = () => { const ocultar = corte.constant < 500; PLAFONES.forEach((p) => (p.visible = !ocultar)); };
   const revisaCorte = () => plafonesSegunCorte() || modoCorte(corte.constant < 500 || corteL.constant < 500 || corteT.constant < 500 || CAJA[0].constant < 500 || SEC[0].constant < 500 || NIV[0].constant < 500 || NIV[1].constant < 500);
@@ -325,7 +325,7 @@ export function iniciar(THREE, cont, D, estado) {
       if (on) { g.pl.coplanarPoint(g.tapa.position); g.tapa.quaternion.setFromUnitVectors(Z0, g.pl.normal); } }
   }
   let modelo = null;
-  // ---------- capas y vistas (David, 18 nov noche)
+  // ---------- capas y vistas (LP, 18 nov noche)
   // Muebles: Con · Sin (cliente). Vista Acabados · Blanco · Líneas (solo interno, ?interno=1).
   // La capa sale de los «extras» del GLB (userData.capa: arquitectura / muebles / deco / luminarias) y, si no vienen, del nombre de la pieza.
   const INTERNO = new URLSearchParams(location.search).get('interno') === '1';
@@ -340,7 +340,7 @@ export function iniciar(THREE, cont, D, estado) {
     }
     for (let x = o; x; x = x.parent) if (RE_MUEBLE.test(x.name || '') || RE_MUEBLE_HORN.test(x.name || '')) return 'muebles';
     return 'arquitectura'; };
-  // 16 dic 2026 (David: «Sin muebles» dejaba cocina, closets, lavabos, sofás, cojines, burós, zapatos, cuadros…):
+  // 16 dic 2026 (LP: «Sin muebles» dejaba cocina, closets, lavabos, sofás, cojines, burós, zapatos, cuadros…):
   // el GLB horneado junta piezas por lightmap y ninguna trae capa. Los bloques LUZ_muebles_* y LUZ_sin_luz mezclan
   // muebles con ventanas, puertas, pilares, barandales, plantas del jardín y luminarias. Ahí se queda solo lo que es
   // arquitectura, jardín o luminaria fija (por material); todo lo demás se va con «Sin». Los LUZ_planta_* son solo obra.
@@ -636,7 +636,7 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       if (!caja.isEmpty()) { const tam = caja.getSize(new THREE.Vector3()), amp = caja.clone().expandByScalar(3);
         mod.traverse((o) => { if (!o.isMesh) return; const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), t = b.getSize(new THREE.Vector3());
           if (!amp.containsPoint(c) || t.x > tam.x * 1.3 || t.z > tam.z * 1.3) { o.visible = false; o.userData._basura = true; } }); } }
-    // 7 dic 2026 (David: «con muebles la maqueta se hace muy lenta»): los muebles eran 3,466 piezas sueltas → más de 13 mil dibujos
+    // 7 dic 2026 (LP: «con muebles la maqueta se hace muy lenta»): los muebles eran 3,466 piezas sueltas → más de 13 mil dibujos
     // por cuadro. Se funden por material todas las piezas que no son arquitectura (muebles, deco, lámparas, fijos); «Sin» las sigue ocultando.
     // Los cristales y piezas transparentes se quedan sueltas (necesitan su orden de dibujo).
     // 18 dic: las sombras de contacto se miden ANTES de fundir los muebles (cada pieza con su nombre y su huella real)
@@ -688,7 +688,7 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       console.info('[maqueta] plafones separados:', PLAFONES.length, 'mallas');
       plafonesSegunCorte();
     }
-    // 8 dic 2026 (David: «juntas de muros bien horribles, como parches»): Archicad exporta normales SUAVIZADAS en muros, losas y pretiles;
+    // 8 dic 2026 (LP: «juntas de muros bien horribles, como parches»): Archicad exporta normales SUAVIZADAS en muros, losas y pretiles;
     // la luz se degrada a lo largo de cada cara y en cada esquina de 90° sale una mancha. Se recalculan normales con quiebre a 30°:
     // cada cara plana queda de un solo tono. Solo arquitectura (los muebles curvos conservan su suavizado).
     { const t0 = performance.now(); let n = 0;
@@ -698,11 +698,11 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
       console.info('[maqueta] normales planas en arquitectura:', n, 'mallas ·', Math.round(performance.now() - t0), 'ms'); }
     mod.traverse((o) => { if (!o.isMesh || !o.visible) return; o.userData._mat = o.material;
       o.userData._vidrio = (Array.isArray(o.material) ? o.material : [o.material]).some((m) => m.transparent || /agua|water|alberca|piscina|pool/i.test(m.name || ''));   // 18 dic: agua de la alberca = acrílico 1 mm, como los cristales
-      // «Sin» (David): se quedan arquitectura (incluye jacuzzi), plafones empotrados y TODAS las lámparas; se van muebles, deco, fijos y muebles de baño
+      // «Sin» (LP): se quedan arquitectura (incluye jacuzzi), plafones empotrados y TODAS las lámparas; se van muebles, deco, fijos y muebles de baño
       const capa = capaDe(o), conCapa = (() => { for (let x = o; x; x = x.parent) if (x.userData?.capa) return true; return false; })();
       // con capas del GLB manda la capa (igual que las plantas sin muebles: capas_dec.py → VISIBLES_SIN_MUEBLES); las lámparas de mesa y de pie son «deco» y se van
       const esLampara = !conCapa && (() => { for (let x = o; x; x = x.parent) if (/LAMPARA|CANDIL|COLGANTE|LUM_|LUMINARIA/i.test(x.name || '')) return true; return false; })();
-      TODAS.push(o); if (!/^(arquitectura|empotradas|empotrados_plafon)$/.test(capa) || muebleDeCumbres(o)) MUEBLES.push(o); });   // 30 nov (David): las lámparas colgantes también son muebles
+      TODAS.push(o); if (!/^(arquitectura|empotradas|empotrados_plafon)$/.test(capa) || muebleDeCumbres(o)) MUEBLES.push(o); });   // 30 nov (LP): las lámparas colgantes también son muebles
     console.info('[maqueta] piezas', TODAS.length, '· se ocultan con «Sin»', MUEBLES.length, '· con capa del GLB', TODAS.filter((o) => o.userData.capa).length);
     // El terreno y el fondo miden decenas de metros: se ocultan y la cámara se centra en la casa (sus muros en la planta)
     mod.updateMatrixWorld(true);
@@ -902,7 +902,7 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
   cont.querySelector('#invT').onclick = () => { INV.t = !INV.t; if (+sT.value >= 100) sT.value = 50; ponCorteLT(); verCorte(); };
   cont.querySelector('#quitarCorte').onclick = () => { sL.value = sT.value = 100; INV.l = INV.t = false; ponCorteLT(); };
   sL.oninput = sT.oninput = ponCorteLT;
-  // ✂ muestra u oculta las barras; el corte se queda puesto hasta «✕ Quitar corte» (David: barras chicas y que se puedan ocultar)
+  // ✂ muestra u oculta las barras; el corte se queda puesto hasta «✕ Quitar corte» (LP: barras chicas y que se puedan ocultar)
   cont.querySelector('#btnCorte').onclick = () => { const on = cont.querySelector('#filaCorte').classList.toggle('on');
     if (on && +sL.value >= 100 && +sT.value >= 100) ponEje(!cont.querySelector('#filaT').hidden);
     cont.querySelector('#btnCorte').classList.toggle('on', on || +sL.value < 100 || +sT.value < 100); };
@@ -923,11 +923,11 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
   cont.addEventListener('click', (ev) => { const b = ev.target.closest('[data-nv]'); if (b) ponNivel(b.dataset.nv); });
   const barraCaja = document.createElement('div'); barraCaja.className = 'barra-seccion vl-ocultar';
   barraCaja.innerHTML = '<b>📦 Caja</b><button data-c="guias" class="on">◉ Ajustar</button>' + botonesNivel() + '<button data-c="quitar">✕ Quitar caja</button>'; cont.appendChild(barraCaja);
-  // ◉ Ajustar (David, 30 nov 2026): prende o apaga el contorno y las esferas naranjas para ver el corte 3D limpio
+  // ◉ Ajustar (LP, 30 nov 2026): prende o apaga el contorno y las esferas naranjas para ver el corte 3D limpio
   let guiasCaja = true;
   barraCaja.querySelector('[data-c=guias]').onclick = (ev) => { guiasCaja = !guiasCaja; ev.currentTarget.classList.toggle('on', guiasCaja); if (caja) grupoCaja.visible = guiasCaja; };
   barraCaja.querySelector('[data-c=quitar]').onclick = () => { caja = null; aplicarCaja(); barraCaja.style.display = 'none'; if (!sec) ponNivel('todos'); const pm = cont.querySelector('#panelMaq'); if (pm) pm.style.display = ''; };
-  // 📦 desde la planta (David, 30 nov: «en la maqueta es muy complicado ver qué selecciono»): rectángulo en coordenadas del modelo
+  // 📦 desde la planta (LP, 30 nov: «en la maqueta es muy complicado ver qué selecciono»): rectángulo en coordenadas del modelo
   estado.caja = (a, b, nivel) => {
     if (!modelo) { estado.cajaPendiente = [a, b, nivel]; return; }
     if (sec) cerrarSeccion();
@@ -995,7 +995,7 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
     aplicarCaja(); avisar('Arrastra las esferas naranjas para recorrer cada cara · «📦 Caja» otra vez la quita'); setTimeout(() => avisar(''), 4500);
   });
   ren.domElement.addEventListener('pointercancel', soltarCaja);
-  // 30 nov 2026 (David): también el mes, para ver el sol en distintas épocas. Se usa el día 21 de cada mes (21 jun / 21 dic ≈ solsticios,
+  // 30 nov 2026 (LP): también el mes, para ver el sol en distintas épocas. Se usa el día 21 de cada mes (21 jun / 21 dic ≈ solsticios,
   // 21 mar / 21 sep ≈ equinoccios). Arranca en el mes actual.
   const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   const mes = cont.querySelector('#mes'), mesTxt = cont.querySelector('#mesTxt');
@@ -1048,7 +1048,7 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
     if (vista === 'maqueta') luzInterior().forEach((l) => { l.visible = true; l.intensity = 2.5 + 9 * noche; }); else LUZ_INT?.forEach((l) => (l.visible = false));
     sol.intensity = el > 0 ? (vista === 'maqueta' ? 4.4 : 2.6) * Math.min(1, el / 12 + 0.2) : 0.15; sol.color.setHSL(0.09, 0.6, el < 15 ? 0.78 : 0.92);
   }
-  // ---------- ✂ Corte 2D (David, 30 nov 2026): en la planta se tocan dos puntos → la casa cortada en esa línea, vista de frente
+  // ---------- ✂ Corte 2D (LP, 30 nov 2026): en la planta se tocan dos puntos → la casa cortada en esa línea, vista de frente
   // y sin perspectiva (como plano), con niveles y cotas semiautomáticas leídas del modelo con rayos. Sirve para detalles en obra.
   let sec = null, ctlSec = null, cortesAntesSec = null;
   const camSec = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.01, 300);
@@ -1115,7 +1115,7 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
   }
   barraSec.querySelector('[data-s=cerrar]').onclick = cerrarSeccion;
   barraSec.querySelector('[data-s=voltear]').onclick = () => sec && seccion(sec.a, sec.b, !sec.voltear);
-  // ✏️ Líneas (David, 30 nov 2026): el corte como plano de líneas. Lo cortado en negro sólido (poché) y lo de atrás en línea fina.
+  // ✏️ Líneas (LP, 30 nov 2026): el corte como plano de líneas. Lo cortado en negro sólido (poché) y lo de atrás en línea fina.
   // Las líneas salen de cambios de normal o de profundidad en pantalla, NO de las aristas de cada pieza: así la junta entre el
   // muro de PB y el de PA (mismo plano) no se dibuja. Dos pasadas: normales+cara (frente/espalda) a una textura, y un filtro de bordes.
   let rtLin = null, matLin = null, quadLin = null;
@@ -1238,7 +1238,7 @@ float ruidoP(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 *
     if (sec.modoCota) h += `<text x="${W / 2}" y="${H - 18}" text-anchor="middle" class="ayuda-cota">${sel ? 'Toca el punto que quieres agregar a esa cota' : 'Toca una línea de cotas para elegirla'}</text>`;
     svgSec.innerHTML = h;
   }
-  // ＋ Cota (David, 30 nov 2026): se toca una cadena de cotas para elegirla y luego un punto del corte → se agrega a esa cadena.
+  // ＋ Cota (LP, 30 nov 2026): se toca una cadena de cotas para elegirla y luego un punto del corte → se agrega a esa cadena.
   // Horizontal: agrega la posición a lo largo del corte. Vertical (la de los niveles): agrega esa altura.
   {
     let abajoC = null; const rc = new THREE.Raycaster(), v2 = new THREE.Vector2();

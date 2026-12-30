@@ -16,11 +16,11 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Casa Zibatá · DEC Arquitectos">
 <meta property="og:description" content="Recorra su casa antes de construirla.">
-<meta property="og:url" content="https://arqramedina.github.io/casa-zibata/">
-<meta property="og:image" content="https://arqramedina.github.io/casa-zibata/vista_previa.jpg">
+<meta property="og:url" content="https://dec-arq.github.io/casa-zibata/">
+<meta property="og:image" content="https://dec-arq.github.io/casa-zibata/vista_previa.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://arqramedina.github.io/casa-zibata/vista_previa.jpg">
+<meta name="twitter:image" content="https://dec-arq.github.io/casa-zibata/vista_previa.jpg">
 
 <meta name="claude:search" content="Presentación del anteproyecto de una casa: plantas con espacios, vistas 360 de cada espacio, maqueta 3D por niveles y recorrido virtual caminable en pantalla o con visor VR.">
 <!-- Presentador de anteproyecto DEC · plantilla DEC Visual (interfaz 16 dic 2026).
@@ -185,7 +185,7 @@
   .btn-completa { position: absolute; right: 14px; bottom: calc(var(--barra-alto) + 22px); z-index: 3; min-height: var(--alto-btn); padding: 8px 16px; border-radius: 999px; border: 1px solid var(--linea); background: rgba(250,249,246,.96); color: var(--tinta); font: 700 15px/1.1 var(--f-texto); box-shadow: var(--sombra); cursor: pointer; white-space: nowrap; }
   .btn-completa:hover { border-color: var(--tc); color: var(--tc-osc); }
   /* barra de herramientas: solo Dibujar · Medir · Enviar nota; colores, deshacer, borrar, corte y aislar aparecen al activar su herramienta */
-  /* 16 dic (David): ✂ Corte y 📦 Aislar siempre visibles */ .herr-obs:not([data-grp=rayar]) .sec-rayar, .herr-obs:not([data-grp]) .sec-obs, .herr-obs[data-grp=""] .sec-obs { display: none !important; }
+  /* 16 dic (LP): ✂ Corte y 📦 Aislar siempre visibles */ .herr-obs:not([data-grp=rayar]) .sec-rayar, .herr-obs:not([data-grp]) .sec-obs, .herr-obs[data-grp=""] .sec-obs { display: none !important; }
 
   /* ---------- herramientas (planta y maqueta): barra abajo, agrupadas */
   .herr-obs { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 3; display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; max-width: calc(100% - 28px); overflow-x: auto;
@@ -710,7 +710,7 @@ function dibujaCapa() {
         for (let c = 1; c < pal.length; c++) { const a = pal.slice(0, c).join(' '), b = pal.slice(c).join(' '), m = Math.max(anchoTxt(a, px), anchoTxt(b, px)); if (!mejor || m < mejor[0]) mejor = [m, a, b]; }
         lineas.push({ t: mejor[1], px, peso: 700 }, { t: mejor[2], px, peso: 700 }); }
       else lineas.push({ t: nom, px, peso: 700 });
-      // 16 dic (David): con cotas del PDF, al entrar a Medidas ya no se ponen m² sobre la planta
+      // 16 dic (LP): con cotas del PDF, al entrar a Medidas ya no se ponen m² sobre la planta
       if (cv.medidas && !D.niveles[nivel]?.cotas) { const m2 = M2(r.e); if (m2) lineas.push({ t: `≈ ${Math.round(m2)} m²`, px: px - 1, peso: 700, cls: 'm' });
         const [, , w, hh] = centro(r.e.poli); if (r.e.verificada && r.e.poli.length <= 6 && Math.min(w, hh) > 1.5) lineas.push({ t: `${hh.toFixed(1)} × ${w.toFixed(1)} m`, px: px - 2, peso: 600, cls: 'dm' }); }
     }
@@ -857,9 +857,9 @@ VLP = VLC.plantas === false ? null : vistaLimpia({ vista: $('#vPlanta'), boton: 
 if (!VLP) $('#btnLimpiaPl').hidden = true;
 pintarPlanta(nivel);
 // ------------------------------------------------------------------ modo Observaciones en la planta (rayar, medir, voz)
-// David, 18 nov: en la presentación raya y mide en vivo en la tablet; cada observación se guardaba en un receptor con trazos y medidas en coordenadas del modelo, comentario, nota de voz e imagen.
+// LP, 18 nov: en la presentación raya y mide en vivo en la tablet; cada observación se guardaba en un receptor con trazos y medidas en coordenadas del modelo, comentario, nota de voz e imagen.
 const API_OBS = '';   // esta liga no guarda observaciones en servidor
-// 7 dic 2026 (David: «que se puedan hacer observaciones en las plantas y en la maqueta 3D»). Sin servidor, igual que «Dejar nota»
+// 7 dic 2026 (LP: «que se puedan hacer observaciones en las plantas y en la maqueta 3D»). Sin servidor, igual que «Dejar nota»
 // del recorrido: en celular/tablet se abre «Compartir» con la imagen (correo o WhatsApp); en computadora se descarga la imagen
 // y se abre el correo a DEC con el texto armado. datos.json → "notas": {"correo", "asunto"}.
 window.__subir = async (cuerpo, que) => {
@@ -880,8 +880,8 @@ window.__subir = async (cuerpo, que) => {
   }
   const tactil = matchMedia('(pointer: coarse)').matches;
   const av = (t) => setTimeout(() => (d.vista === 'maqueta' ? avisoMaq : avisoObs)(t), t ? 120 : 0);   // después de que la vista limpie sus trazos
-  // 8 dic 2026 (David: «hazlo el receptor de notas»): si datos.json trae notas.webhook, la nota con imagen va directo al
-  // receptor de n8n (guarda en la bandeja «Por revisar de David» y le avisa). Si falla, sigue el camino de compartir/correo.
+  // 8 dic 2026 (LP: «hazlo el receptor de notas»): si datos.json trae notas.webhook, la nota con imagen va directo al
+  // receptor de n8n (guarda en la bandeja «Por revisar de LP» y le avisa). Si falla, sigue el camino de compartir/correo.
   if (N.webhook && archivo) {
     try {
       const b64 = await new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = mal; r.readAsDataURL(archivo); });
@@ -923,7 +923,7 @@ const recto = (a, p) => { const dx = p[0] - a[0], dy = p[1] - a[1], g = Math.abs
 function avisoObs(t) { const e = $('#avisoObs'); e.textContent = t; e.style.display = t ? 'block' : 'none'; }
 function pintarObs() {
   const s = $('#plano'); let g = s.querySelector('#capaObs'); if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'capaObs'; s.appendChild(g); }
-  // ✂ / 📦 marcados en la planta (David, 30 nov 2026: «que se vea en la planta lo que estamos enmarcando»):
+  // ✂ / 📦 marcados en la planta (LP, 30 nov 2026: «que se vea en la planta lo que estamos enmarcando»):
   // mientras se marca, rectángulo o línea que sigue al dedo/ratón; al terminar se queda dibujado (corte con flechas hacia donde se mira).
   const marca = (() => {
     const m = OBS.punto && (OBS.herr === 'seccion' || OBS.herr === 'caja') && OBS.cursor ? { modo: OBS.herr, a: OBS.punto, b: OBS.cursor, previa: true } : OBS.marcado;
@@ -1128,7 +1128,7 @@ function cargar360() {
   const p = P360[actual]; $('#tit360').textContent = `${p.n}. ${p.titulo}`;
   new THREE.TextureLoader().load(URL360(p), (tx) => {
     tx.colorSpace = THREE.SRGBColorSpace; r360.esf.material.map?.dispose(); r360.esf.material.map = tx; r360.esf.material.needsUpdate = true;
-    // misma orientación que el recorrido: la esfera gira yaw360 y la vista arranca mirando a yaw_mirar (David, 18 nov: «me ven hacia atrás»)
+    // misma orientación que el recorrido: la esfera gira yaw360 y la vista arranca mirando a yaw_mirar (LP, 18 nov: «me ven hacia atrás»)
     r360.esf.rotation.y = p.yaw360 || 0;
     if (!r360.fijo) { const y = p.yaw_mirar || 0; r360.lon = Math.atan2(-Math.cos(y), -Math.sin(y)) * 180 / Math.PI; r360.lat = 0; r360.fov = 75; }
   });
@@ -1148,7 +1148,7 @@ async function iniciarMaqueta() {
   const m = await import('./maqueta.js?v=20261228h'); m.iniciar(THREE, $('#vMaqueta'), D, (maqueta.abrir360 = abrir360, maqueta)); maqueta.onCerrarSeccion = () => { document.body.classList.remove('en-seccion'); irA('vPlanta'); };
   maqueta.onSeccion = (a, b, v) => { document.body.classList.add('en-seccion'); document.querySelectorAll('nav button[data-v]').forEach((x) => x.classList.toggle('on', x.dataset.v === 'vPlanta')); OBS.marcado = { modo: 'seccion', a, b, voltear: v }; pintarObs(); };
 }
-// ------------------------------------------------------------------ rayar en la maqueta (David, 18 nov 19:14: «el cliente quiere rayar en el 3D»)
+// ------------------------------------------------------------------ rayar en la maqueta (LP, 18 nov 19:14: «el cliente quiere rayar en el 3D»)
 // Mismas herramientas que la planta (3 colores, deshacer, borrar, guardar). Los trazos quedan sobre la vista: mientras haya
 // trazos la cámara se queda quieta; al guardar se manda la vista 3D con los trazos encima y la posición de la cámara.
 const MAQ = { on: false, trazos: [], actual: null, color: '#D7372B', reposo: null, enviando: false };

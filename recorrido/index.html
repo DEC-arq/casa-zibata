@@ -134,7 +134,7 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
   body.movil #barra360 { top: 64px; }
 
-  /* ===== Presentación premium (David, 15 nov 2026) ===== */
+  /* ===== Presentación premium (LP, 15 nov 2026) ===== */
   :root { --serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif; --naranja: #BB552F; }
   /* Portada: render 360 en paneo lento, título serif, ficha y botones de entrada */
   #carga.portada { background: #0f0d0b; justify-content: flex-end; padding-bottom: max(96px, 13vh); }
@@ -163,7 +163,7 @@
   #carga.lista #barra, #carga.lista #estado { display: none; }
   #entrada button { padding: 13px 26px; font-size: 14px; letter-spacing: .06em; background: rgba(20,18,15,.55); }
   #entrada button.principal { background: #f1ece2; color: #17150f; border-color: #f1ece2; }
-  /* REV3 de David: la firma se pegaba con los botones. Va en el flujo, separada, y más grande. */
+  /* REV3 de LP: la firma se pegaba con los botones. Va en el flujo, separada, y más grande. */
   #carga.portada .firma { position: static; margin-top: clamp(30px, 7vh, 72px); font-family: var(--serif); font-style: italic;
     font-size: clamp(17px, 1.9vw, 21px); color: #b7b0a2; }
   /* Rótulo del espacio (abajo a la izquierda, con fundido) */
@@ -173,7 +173,7 @@
   #rotulo small { display: block; font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--acento); margin-bottom: 2px; }
   #rotulo b { font-family: var(--serif); font-weight: 300; font-size: clamp(26px, 3.4vw, 40px); color: #f6f3ec; }
   body.movil #rotulo { bottom: auto; top: 110px; left: 16px; }
-  /* Menú a voluntad (David, 20 nov 2026): ya no se esconde solo. «Ocultar menú» lo quita y la pestañita
+  /* Menú a voluntad (LP, 20 nov 2026): ya no se esconde solo. «Ocultar menú» lo quita y la pestañita
      de la orilla derecha lo regresa. El logo DEC de la esquina es lo único que nunca se esconde. */
   #titulo, #barraBotones, #barra360, #stick { transition: opacity .4s ease; }
   body.menuOculto #titulo, body.menuOculto #barraBotones, body.menuOculto #barra360, body.menuOculto #stick,
@@ -181,7 +181,7 @@
   #pestanaMenu { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: none; pointer-events: auto;
     border-radius: 14px 0 0 14px; border-right: none; padding: 16px 9px 16px 11px; font-size: 20px; line-height: 1;
     background: var(--naranja); border-color: var(--naranja); color: #fff; font-weight: 700; box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
-  /* «Ocultar menú» resaltado en el naranja DEC (#BB552F, el del logotipo), texto blanco (David, 20 nov 2026) */
+  /* «Ocultar menú» resaltado en el naranja DEC (#BB552F, el del logotipo), texto blanco (LP, 20 nov 2026) */
   #btnOcultarMenu { background: var(--naranja); border-color: var(--naranja); color: #fff; font-weight: 600; }
   #btnOcultarMenu:hover, #pestanaMenu:hover { border-color: #fff; }
   body.menuOculto #pestanaMenu { display: block; animation: aparece .4s ease-out; }
